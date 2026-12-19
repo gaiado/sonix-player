@@ -4463,8 +4463,14 @@ static lv_obj_t *head_play_button(lv_obj_t *parent, lv_event_cb_t cb, panel_t *p
 	return button;
 }
 
-// The head above an album's tracks: its cover, title, artist, genre and year,
-// and the three ways to start it. Built for the album being opened and thrown
+// `part` after what `meta` already says, with a middle dot between the two.
+static void meta_append(char *meta, size_t size, const char *part) {
+	size_t used = strlen(meta);
+	snprintf(meta + used, size - used, "%s%s", used ? " \xC2\xB7 " : "", part);
+}
+
+// The head above an album's tracks: its cover, title, artist, genre, year and
+// length, and the three ways to start it. Built for the album being opened and thrown
 // away with it.
 static void head_build(panel_t *p) {
 	head_clear(p);
@@ -4520,13 +4526,20 @@ static void head_build(panel_t *p) {
 		p->head_artist = head_line(p->head, width, info.artist, &font_ui_24, 1);
 	}
 
+	// Genre, year and how long the record plays, whichever of them are
+	// known, with a middle dot between two.
 	char meta[200] = "";
-	if (info.genre[0] && info.year > 0) {
-		snprintf(meta, sizeof(meta), "%s \xC2\xB7 %d", info.genre, info.year);
-	} else if (info.genre[0]) {
+	char part[32];
+	if (info.genre[0]) {
 		snprintf(meta, sizeof(meta), "%s", info.genre);
-	} else if (info.year > 0) {
-		snprintf(meta, sizeof(meta), "%d", info.year);
+	}
+	if (info.year > 0) {
+		snprintf(part, sizeof(part), "%d", info.year);
+		meta_append(meta, sizeof(meta), part);
+	}
+	if (info.seconds > 0) {
+		formatDoubleSeconds((double)info.seconds, part, sizeof(part));
+		meta_append(meta, sizeof(meta), part);
 	}
 	if (meta[0]) {
 		p->head_meta = head_line(p->head, width, meta, &font_ui_20, 1);
