@@ -79,9 +79,7 @@ static void refresh_view_buttons(void) {
 		if (!buttons[i]) {
 			continue;
 		}
-		bool on = colour[i] == show_color;
-		lv_obj_set_style_bg_color(buttons[i], on ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_set_style_text_color(lv_obj_get_child(buttons[i], 0), on ? lv_color_white() : theme()->text_primary, 0);
+		theme_button_set(buttons[i], colour[i] == show_color);
 	}
 }
 
@@ -120,7 +118,7 @@ static lv_obj_t *make_view_choice(lv_obj_t *parent, const char *text, bool color
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 56);
 	lv_obj_set_style_pad_hor(btn, 26, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, pick_view_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)color);
@@ -253,7 +251,8 @@ void gearboypage_init(gui_config_t *cfg) {
 	lv_obj_set_style_border_width(container, 0, 0);
 	lv_obj_set_style_radius(container, 0, 0);
 	lv_obj_set_style_pad_hor(container, cfg->padding, 0);
-	lv_obj_set_style_pad_ver(container, 0, 0);
+	lv_obj_set_style_pad_bottom(container, 0, 0);
+	lv_obj_add_style(container, &theme_style_page_inset, 0);
 	lv_obj_set_style_pad_gap(container, 12, 0);
 	lv_obj_set_scrollable(container, false);
 	lv_obj_set_flex_flow(container, LV_FLEX_FLOW_COLUMN);
@@ -296,7 +295,6 @@ void gearboypage_init(gui_config_t *cfg) {
 	lv_obj_center(status_label);
 
 	refresh_view_buttons();
-	theme_register_refresh(refresh_view_buttons);
 
 	lv_obj_add_event_cb(gearboypage_screen, screen_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	switcher_attach_back_gesture(gearboypage_screen);

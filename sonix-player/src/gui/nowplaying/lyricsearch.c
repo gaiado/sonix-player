@@ -16,7 +16,6 @@
 lv_obj_t *lyricsearch_screen;
 
 #define ROW_HEIGHT 92
-#define ROW_RADIUS 12
 #define APPLY_W 230
 #define APPLY_H 64
 
@@ -156,10 +155,9 @@ static void add_row(int index) {
 	lv_obj_set_size(row, lv_pct(100), ROW_HEIGHT);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, 8);
 	lv_obj_set_style_shadow_width(row, 0, 0);
-	lv_obj_set_style_pad_hor(row, 16, 0);
+	lv_obj_add_style(row, &theme_style_row_inset, 0);
 	lv_obj_set_style_pad_ver(row, 10, 0);
 	lv_obj_set_style_pad_column(row, 12, 0);
 	lv_obj_set_scrollable(row, false);
@@ -312,9 +310,9 @@ void lyricsearch_init(gui_config_t *cfg) {
 	lv_obj_set_size(apply, APPLY_W, APPLY_H);
 	lv_obj_center(apply);
 	lv_obj_add_style(apply, &theme_style_card, 0);
-	lv_obj_add_style(apply, &theme_style_accent_bg, 0);
+	theme_button_set(apply, true);
 	lv_obj_add_style(apply, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(apply, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(apply, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_border_width(apply, 0, 0);
 	lv_obj_set_style_shadow_width(apply, 0, 0);
 	lv_obj_add_event_cb(apply, apply_cb, LV_EVENT_CLICKED, NULL);
@@ -322,7 +320,6 @@ void lyricsearch_init(gui_config_t *cfg) {
 	lv_obj_t *apply_label = lv_label_create(apply);
 	lv_label_set_text(apply_label, tr("lyrics_apply"));
 	lv_obj_set_style_text_font(apply_label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(apply_label, lv_color_white(), 0);
 	lv_obj_center(apply_label);
 
 	show_list();

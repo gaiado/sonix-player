@@ -37,19 +37,13 @@ static void refresh_pills(void) {
 		if (!palette_pills[i]) {
 			continue;
 		}
-		bool on = i == pal;
-		lv_obj_set_style_bg_color(palette_pills[i], on ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_set_style_text_color(lv_obj_get_child(palette_pills[i], 0),
-									on ? lv_color_white() : theme()->text_primary, 0);
+		theme_button_set(palette_pills[i], i == pal);
 	}
 	for (int i = 0; i < 4; i++) {
 		if (!shader_pills[i]) {
 			continue;
 		}
-		bool on = i == sh;
-		lv_obj_set_style_bg_color(shader_pills[i], on ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_set_style_text_color(lv_obj_get_child(shader_pills[i], 0),
-									on ? lv_color_white() : theme()->text_primary, 0);
+		theme_button_set(shader_pills[i], i == sh);
 	}
 }
 
@@ -85,7 +79,7 @@ static lv_obj_t *make_pill(lv_obj_t *parent, const char *text, lv_event_cb_t cb,
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 60);
 	lv_obj_set_style_pad_hor(btn, 18, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // the Adwaita pill
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)(intptr_t)value);
@@ -103,8 +97,7 @@ static lv_obj_t *make_pill_card(lv_obj_t *parent, const char *title_tag) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 16, 0);
 	lv_obj_set_style_pad_row(card, 12, 0);
@@ -160,14 +153,9 @@ void gearboysettings_init(gui_config_t *cfg) {
 	if (config_get_int("gearboy", "bootrom", 0) != 0) {
 		lv_obj_add_state(bootrom_switch, LV_STATE_CHECKED);
 	}
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
+	lv_obj_t *note = settingsrow_note(container, "gearboy_boot_rom_note");
 	lv_obj_set_style_text_font(note, &font_ui_18, 0);
-	lv_label_set_text(note, tr("gearboy_boot_rom_note"));
 
 	refresh_pills();
-	theme_register_refresh(refresh_pills);
 	switcher_attach_back_gesture(gearboysettings_screen);
 }

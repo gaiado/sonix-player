@@ -363,8 +363,7 @@ static void add_row(lv_obj_t *parent, const wifi_network_t *net, bool with_menu)
 	lv_obj_set_height(row, WIFI_ROW_H);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, 12, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, 8);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, 18, 0);
 	// The button default carries vertical padding of its own, which cuts the
@@ -745,7 +744,7 @@ static void build_password_page(gui_config_t *cfg) {
 	lv_obj_set_scrollbar_mode(password_field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(password_field, LV_ALIGN_TOP_LEFT, cfg->padding, top + 36);
 	lv_obj_add_style(password_field, &theme_style_card, 0);
-	lv_obj_set_style_radius(password_field, 12, 0);
+	theme_add_field(password_field, true);
 	lv_obj_set_style_border_width(password_field, 0, 0);
 	lv_obj_set_style_shadow_width(password_field, 0, 0);
 	lv_obj_set_style_pad_all(password_field, 14, 0);
@@ -812,9 +811,7 @@ static lv_obj_t *make_heading(lv_obj_t *parent, const char *tag) {
 	lv_label_set_text(heading, tr(tag));
 	lv_obj_set_width(heading, lv_pct(100));
 	lv_obj_add_style(heading, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(heading, &font_ui_22, 0);
-	lv_obj_set_style_pad_top(heading, 6, 0);
-	lv_obj_set_style_pad_hor(heading, 4, 0);
+	lv_obj_add_style(heading, &theme_style_list_heading, 0);
 	return heading;
 }
 
@@ -845,7 +842,7 @@ void wifisettings_init(gui_config_t *cfg) {
 	lv_obj_set_width(status_label, lv_pct(100));
 	lv_obj_add_style(status_label, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(status_label, &font_ui_20, 0);
-	lv_obj_set_style_pad_hor(status_label, 4, 0);
+	lv_obj_add_style(status_label, &theme_style_note, 0);
 	lv_label_set_long_mode(status_label, LV_LABEL_LONG_WRAP);
 
 	// Two sections, each a heading over a box of rows: the network being used,

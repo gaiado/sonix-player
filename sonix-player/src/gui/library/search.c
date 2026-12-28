@@ -509,10 +509,9 @@ static void row_create(row_t *row) {
 	lv_obj_set_size(button, lv_pct(100), SEARCH_ROW_H);
 	lv_obj_add_style(button, &theme_style_card, 0);
 	lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(button, 12, 0);
-	lv_obj_set_style_border_width(button, 0, 0);
+	theme_add_row(button, SEARCH_ROW_GAP);
 	lv_obj_set_style_shadow_width(button, 0, 0);
-	lv_obj_set_style_pad_hor(button, 16, 0);
+	lv_obj_add_style(button, &theme_style_row_inset, 0);
 	lv_obj_set_event_bubble(button, true);
 	lv_obj_set_flex_flow(button, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(button, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -566,9 +565,8 @@ static void row_create(row_t *row) {
 
 static void pill_paint(category_t cat) {
 	bool on = cat == current_cat;
-	lv_obj_set_style_bg_color(pill[cat], on ? theme()->accent : theme()->surface_pressed, 0);
-	lv_obj_set_style_text_color(pill_name[cat], on ? lv_color_white() : theme()->text_primary, 0);
-	lv_obj_set_style_text_color(pill_count[cat], on ? lv_color_white() : theme()->text_secondary, 0);
+	theme_button_set(pill[cat], on);
+	lv_obj_set_style_text_color(pill_count[cat], on ? theme_button_ink(true) : theme()->text_secondary, 0);
 }
 
 static void pills_paint(void) {
@@ -607,7 +605,7 @@ static lv_obj_t *pill_create(category_t cat) {
 	lv_obj_t *btn = lv_btn_create(pills);
 	lv_obj_set_height(btn, SEARCH_PILLS_H);
 	lv_obj_set_flex_grow(btn, 1);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_set_style_pad_hor(btn, 8, 0);
@@ -841,8 +839,9 @@ void search_init(gui_config_t *cfg) {
 	lv_obj_set_size(field, cfg->screen_width - 2 * cfg->padding, 62);
 	lv_obj_set_scrollbar_mode(field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(field, LV_ALIGN_TOP_LEFT, cfg->padding, top);
+	lv_obj_add_style(field, &theme_style_under_header, 0);
 	lv_obj_add_style(field, &theme_style_card, 0);
-	lv_obj_set_style_radius(field, 12, 0);
+	theme_add_field(field, true);
 	lv_obj_set_style_border_width(field, 0, 0);
 	lv_obj_set_style_shadow_width(field, 0, 0);
 	lv_obj_set_style_pad_all(field, 14, 0);
@@ -857,6 +856,7 @@ void search_init(gui_config_t *cfg) {
 	clear_btn = lv_btn_create(search_screen);
 	lv_obj_set_size(clear_btn, 56, 56);
 	lv_obj_align(clear_btn, LV_ALIGN_TOP_RIGHT, -cfg->padding - 4, top + (62 - 56) / 2);
+	lv_obj_add_style(clear_btn, &theme_style_under_header, 0);
 	lv_obj_set_style_bg_opa(clear_btn, LV_OPA_TRANSP, 0);
 	lv_obj_set_style_shadow_width(clear_btn, 0, 0);
 	lv_obj_set_style_border_width(clear_btn, 0, 0);
@@ -877,6 +877,7 @@ void search_init(gui_config_t *cfg) {
 	pills = lv_obj_create(search_screen);
 	lv_obj_set_size(pills, cfg->screen_width - 2 * cfg->padding, SEARCH_PILLS_H);
 	lv_obj_align(pills, LV_ALIGN_TOP_LEFT, cfg->padding, results_top);
+	lv_obj_add_style(pills, &theme_style_under_header, 0);
 	lv_obj_set_style_bg_opa(pills, 0, 0);
 	lv_obj_set_style_border_width(pills, 0, 0);
 	lv_obj_set_style_pad_all(pills, 0, 0);
@@ -893,6 +894,7 @@ void search_init(gui_config_t *cfg) {
 	results = lv_obj_create(search_screen);
 	lv_obj_set_width(results, cfg->screen_width);
 	lv_obj_align(results, LV_ALIGN_TOP_LEFT, 0, results_top + SEARCH_PILLS_H + SEARCH_PILLS_GAP);
+	lv_obj_add_style(results, &theme_style_under_header, 0);
 	lv_obj_set_style_bg_opa(results, 0, 0);
 	lv_obj_set_style_border_width(results, 0, 0);
 	lv_obj_set_style_radius(results, 0, 0);
@@ -925,6 +927,7 @@ void search_init(gui_config_t *cfg) {
 	lv_obj_add_style(empty_label, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(empty_label, &font_ui_24, 0);
 	lv_obj_align(empty_label, LV_ALIGN_TOP_LEFT, cfg->padding, results_top + 16);
+	lv_obj_add_style(empty_label, &theme_style_under_header, 0);
 	lv_obj_set_hidden(empty_label, true);
 
 	keyboard = keyboard_create(search_screen, cfg->screen_width, keyboard_h, field, &icon_search, NULL, kb_search_cb,

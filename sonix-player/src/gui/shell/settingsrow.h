@@ -14,6 +14,13 @@
 // the same place.
 lv_obj_t *settingsrow_title(lv_obj_t *screen, gui_config_t *cfg, const char *text);
 
+// The strip behind the title row alone, for a panel that lays out its own
+// title. Set the panel's padding first.
+lv_obj_t *settingsrow_header(lv_obj_t *screen, gui_config_t *cfg);
+
+// Hides the strip behind the title row, for a page that draws up there itself.
+void settingsrow_header_show(lv_obj_t *screen, bool show);
+
 // How far down a page's content has to start to clear the heading and the
 // corner buttons.
 int settingsrow_content_top(gui_config_t *cfg);
@@ -51,11 +58,15 @@ void settingsrow_name_lines(lv_obj_t *row, int lines);
 // album's disc headings, no card.
 lv_obj_t *settingsrow_heading(lv_obj_t *parent, const char *title);
 
+// A line of explanation under a row: small dimmed text across the page, wrapped,
+// no card.
+lv_obj_t *settingsrow_note(lv_obj_t *parent, const char *text);
+
 // The same row without the chevron, for an action that does not open a page:
 // the two library scans, which ask for confirmation instead.
 lv_obj_t *settingsrow_action(lv_obj_t *parent, const char *name, lv_event_cb_t cb, void *user_data);
 
-// Paints a row's chevron: active gives it the "on" green at full strength,
+// Paints a row's chevron: active gives it the "on" colour at full strength,
 // otherwise it goes back to the quiet themed one. For rows whose page carries
 // something that can be switched on (Equaliser, MSEB).
 void settingsrow_chevron_active(lv_obj_t *row, bool active);
@@ -122,8 +133,7 @@ lv_obj_t *settingsrow_pill(lv_obj_t *parent, const char *text, int value, lv_eve
 // translator has to copy and can get wrong.
 lv_obj_t *settingsrow_pill_text(lv_obj_t *parent, const char *text, int value, lv_event_cb_t cb);
 
-// Paints a pill as the chosen one or not. Called again after a theme change:
-// the colours are hand-set, so nothing else moves them.
+// Paints a pill as the chosen one or not. It follows the theme by itself.
 void settingsrow_pill_active(lv_obj_t *pill, bool active);
 
 // ---------------------------------------------------------------------------

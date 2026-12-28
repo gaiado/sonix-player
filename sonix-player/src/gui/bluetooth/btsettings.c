@@ -318,7 +318,7 @@ static void build_rename_layer(gui_config_t *cfg) {
 	lv_obj_set_scrollbar_mode(rename_field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(rename_field, LV_ALIGN_TOP_LEFT, cfg->padding, cfg->padding + cfg->top_bar_height + 60);
 	lv_obj_add_style(rename_field, &theme_style_card, 0);
-	lv_obj_set_style_radius(rename_field, 12, 0);
+	theme_add_field(rename_field, true);
 	lv_obj_set_style_border_width(rename_field, 0, 0);
 	lv_obj_set_style_shadow_width(rename_field, 0, 0);
 	lv_obj_set_style_pad_all(rename_field, 14, 0);
@@ -440,8 +440,7 @@ static void add_row(lv_obj_t *parent, const bt_device_t *device, bool paired_sec
 	lv_obj_set_height(row, BT_ROW_H);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, 12, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, 8);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, 18, 0);
 	lv_obj_set_style_pad_ver(row, 0, 0);
@@ -770,9 +769,7 @@ static lv_obj_t *make_section(lv_obj_t *container, const char *title, lv_obj_t *
 	// Full width, otherwise the page's centring flex pulls the heading inward.
 	lv_obj_set_width(label, lv_pct(100));
 	lv_obj_add_style(label, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(label, &font_ui_22, 0);
-	lv_obj_set_style_pad_top(label, 6, 0);
-	lv_obj_set_style_pad_hor(label, 4, 0);
+	lv_obj_add_style(label, &theme_style_list_heading, 0);
 	if (label_out) {
 		*label_out = label;
 	}
@@ -803,7 +800,7 @@ void btsettings_init(gui_config_t *cfg) {
 	lv_obj_set_width(status_label, lv_pct(100));
 	lv_obj_add_style(status_label, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(status_label, &font_ui_20, 0);
-	lv_obj_set_style_pad_hor(status_label, 4, 0);
+	lv_obj_add_style(status_label, &theme_style_note, 0);
 	lv_label_set_long_mode(status_label, LV_LABEL_LONG_WRAP);
 
 	paired_list = make_section(container, "bt_paired_devices", &paired_label);

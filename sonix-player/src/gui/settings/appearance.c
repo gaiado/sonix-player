@@ -26,6 +26,7 @@ static lv_obj_t *battery_percent_toggle;
 static lv_obj_t *statusbar_always_toggle;
 static lv_obj_t *rounded_corners_toggle;
 static lv_obj_t *text_size_pill[2]; // normal / large
+static lv_obj_t *design_pill[THEME_DESIGN_COUNT];
 // The status bar draws the battery either way; this setting is only about the
 // number beside it, and is on by default.
 static void battery_percent_cb(lv_event_t *e) {
@@ -54,6 +55,24 @@ static void rounded_corners_cb(lv_event_t *e) {
 static void dynamic_tint_cb(lv_event_t *e) {
 	(void)e;
 	theme_set_dynamic_tint(lv_obj_has_state(tint_toggle, LV_STATE_CHECKED));
+}
+
+static void refresh_design_pills(void) {
+	theme_design_t active = theme_get_design();
+	for (int i = 0; i < THEME_DESIGN_COUNT; i++) {
+		settingsrow_pill_active(design_pill[i], i == (int)active);
+	}
+}
+
+// theme_set_design repaints the interface, this page included; the accent
+// circles follow through their own refresh, since each design has its own
+// shades.
+static void design_cb(lv_event_t *e) {
+	if (switcher_back_drag_active()) {
+		return;
+	}
+	theme_set_design((theme_design_t)(intptr_t)lv_event_get_user_data(e));
+	refresh_design_pills();
 }
 
 static void refresh_text_size_pills(void) {
@@ -85,11 +104,8 @@ static void refresh_buttons(void) {
 	lv_obj_t *on = dark ? btn_dark : btn_light;
 	lv_obj_t *off = dark ? btn_light : btn_dark;
 
-	lv_obj_set_style_bg_color(on, theme()->accent, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(on, 0), lv_color_white(), 0);
-
-	lv_obj_set_style_bg_color(off, theme()->surface_pressed, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(off, 0), theme()->text_primary, 0);
+	theme_button_set(on, true);
+	theme_button_set(off, false);
 }
 
 // The active circle wears a ring in the text colour; the rest sit flat.
@@ -134,13 +150,7 @@ static void refresh_clock_buttons(void) {
 		if (!btn_clock[i]) {
 			continue;
 		}
-		if (i == active) {
-			lv_obj_set_style_bg_color(btn_clock[i], theme()->accent, 0);
-			lv_obj_set_style_text_color(lv_obj_get_child(btn_clock[i], 0), lv_color_white(), 0);
-		} else {
-			lv_obj_set_style_bg_color(btn_clock[i], theme()->surface_pressed, 0);
-			lv_obj_set_style_text_color(lv_obj_get_child(btn_clock[i], 0), theme()->text_primary, 0);
-		}
+		theme_button_set(btn_clock[i], i == active);
 	}
 }
 
@@ -152,21 +162,41 @@ static void clock_pos_cb(lv_event_t *e) {
 	refresh_clock_buttons();
 }
 
-static lv_obj_t *make_clock_choice(lv_obj_t *parent, const char *text, int pos) {
+// One of the choices of the theme and of the clock; size_choices() sizes it.
+static lv_obj_t *make_choice(lv_obj_t *parent, const char *text, lv_event_cb_t cb, intptr_t value) {
 	lv_obj_t *btn = lv_btn_create(parent);
-	lv_obj_set_size(btn, LV_SIZE_CONTENT, 64);
-	lv_obj_set_style_pad_hor(btn, 14, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	lv_obj_set_width(btn, LV_SIZE_CONTENT);
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
-	lv_obj_add_event_cb(btn, clock_pos_cb, LV_EVENT_CLICKED, (void *)(intptr_t)pos);
+	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)value);
 
 	lv_obj_t *label = lv_label_create(btn);
 	lv_label_set_text(label, tr(text));
-	lv_obj_set_style_text_font(label, &font_ui_24, 0);
 	lv_obj_center(label);
 
 	return btn;
+}
+
+// `pad` and `gap` are Adwaita's. Breeze has one size of button: the one
+// settingsrow_pill() makes.
+static void size_choice(lv_obj_t *btn, int pad, int gap) {
+	if (!btn) {
+		return;
+	}
+	bool breeze = theme_get_design() == THEME_DESIGN_BREEZE;
+	lv_obj_set_height(btn, breeze ? 56 : 64);
+	lv_obj_set_style_pad_hor(btn, breeze ? 26 : pad, 0);
+	lv_obj_set_style_text_font(lv_obj_get_child(btn, 0), breeze ? &font_ui_22 : &font_ui_24, 0);
+	lv_obj_set_style_pad_gap(lv_obj_get_parent(btn), breeze ? 12 : gap, 0);
+}
+
+static void size_choices(void) {
+	size_choice(btn_dark, 34, 14);
+	size_choice(btn_light, 34, 14);
+	for (size_t i = 0; i < sizeof(btn_clock) / sizeof(btn_clock[0]); i++) {
+		size_choice(btn_clock[i], 14, 10);
+	}
 }
 
 static void pick_cb(lv_event_t *e) {
@@ -175,33 +205,23 @@ static void pick_cb(lv_event_t *e) {
 	refresh_buttons();
 }
 
-static lv_obj_t *make_choice(lv_obj_t *parent, const char *text, bool dark) {
-	lv_obj_t *btn = lv_btn_create(parent);
-	lv_obj_set_size(btn, LV_SIZE_CONTENT, 64);
-	lv_obj_set_style_pad_hor(btn, 34, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
-	lv_obj_set_style_shadow_width(btn, 0, 0);
-	lv_obj_set_style_border_width(btn, 0, 0);
-	lv_obj_add_event_cb(btn, pick_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)dark);
-
-	lv_obj_t *label = lv_label_create(btn);
-	lv_label_set_text(label, tr(text));
-	lv_obj_set_style_text_font(label, &font_ui_24, 0);
-	lv_obj_center(label);
-
-	return btn;
-}
-
 void appearance_init(gui_config_t *cfg) {
 	lv_obj_t *container = settingsrow_page(appearance_screen, cfg, "appearance");
+
+	// First, because everything under it is drawn in it: the design system the
+	// colours and the feel of a press come from. The names are the projects'
+	// own and the same in every language.
+	lv_obj_t *design_pills;
+	settingsrow_pills(container, "appearance_style", &design_pills);
+	design_pill[THEME_DESIGN_ADWAITA] = settingsrow_pill_text(design_pills, "Adwaita", THEME_DESIGN_ADWAITA, design_cb);
+	design_pill[THEME_DESIGN_BREEZE] = settingsrow_pill_text(design_pills, "Breeze", THEME_DESIGN_BREEZE, design_cb);
 
 	// One tall card: the option's name on top, the two choices under it.
 	lv_obj_t *card = lv_obj_create(container);
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_gap(card, 18, 0);
@@ -219,21 +239,19 @@ void appearance_init(gui_config_t *cfg) {
 	lv_obj_set_style_bg_opa(row, 0, 0);
 	lv_obj_set_style_border_width(row, 0, 0);
 	lv_obj_set_style_pad_all(row, 0, 0);
-	lv_obj_set_style_pad_gap(row, 14, 0);
 	lv_obj_set_scrollable(row, false);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-	btn_dark = make_choice(row, "appearance_dark", true);
-	btn_light = make_choice(row, "appearance_light", false);
+	btn_dark = make_choice(row, "appearance_dark", pick_cb, true);
+	btn_light = make_choice(row, "appearance_light", pick_cb, false);
 
 	// A second card: where the clock sits in the status bar.
 	lv_obj_t *clock_card = lv_obj_create(container);
 	lv_obj_set_width(clock_card, lv_pct(100));
 	lv_obj_set_height(clock_card, LV_SIZE_CONTENT);
 	lv_obj_add_style(clock_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(clock_card, 12, 0);
-	lv_obj_set_style_border_width(clock_card, 0, 0);
+	theme_add_row(clock_card, 8);
 	lv_obj_set_style_shadow_width(clock_card, 0, 0);
 	lv_obj_set_style_pad_all(clock_card, 20, 0);
 	lv_obj_set_style_pad_gap(clock_card, 18, 0);
@@ -252,7 +270,6 @@ void appearance_init(gui_config_t *cfg) {
 	lv_obj_set_style_bg_opa(clock_row, 0, 0);
 	lv_obj_set_style_border_width(clock_row, 0, 0);
 	lv_obj_set_style_pad_all(clock_row, 0, 0);
-	lv_obj_set_style_pad_gap(clock_row, 10, 0);
 	lv_obj_set_scrollable(clock_row, false);
 	// Wrapped, not a single line: four pills of translated words do not fit
 	// across 480 pixels in every language, and one that does not fit is drawn
@@ -260,18 +277,17 @@ void appearance_init(gui_config_t *cfg) {
 	lv_obj_set_flex_flow(clock_row, LV_FLEX_FLOW_ROW_WRAP);
 	lv_obj_set_flex_align(clock_row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
 
-	btn_clock[TOPBAR_CLOCK_LEFT] = make_clock_choice(clock_row, "left", TOPBAR_CLOCK_LEFT);
-	btn_clock[TOPBAR_CLOCK_CENTER] = make_clock_choice(clock_row, "centre", TOPBAR_CLOCK_CENTER);
-	btn_clock[TOPBAR_CLOCK_RIGHT] = make_clock_choice(clock_row, "right", TOPBAR_CLOCK_RIGHT);
-	btn_clock[TOPBAR_CLOCK_HIDDEN] = make_clock_choice(clock_row, "hide", TOPBAR_CLOCK_HIDDEN);
+	btn_clock[TOPBAR_CLOCK_LEFT] = make_choice(clock_row, "left", clock_pos_cb, TOPBAR_CLOCK_LEFT);
+	btn_clock[TOPBAR_CLOCK_CENTER] = make_choice(clock_row, "centre", clock_pos_cb, TOPBAR_CLOCK_CENTER);
+	btn_clock[TOPBAR_CLOCK_RIGHT] = make_choice(clock_row, "right", clock_pos_cb, TOPBAR_CLOCK_RIGHT);
+	btn_clock[TOPBAR_CLOCK_HIDDEN] = make_choice(clock_row, "hide", clock_pos_cb, TOPBAR_CLOCK_HIDDEN);
 
 	// A third card: the accent colour, as a row of coloured circles.
 	lv_obj_t *accent_card = lv_obj_create(container);
 	lv_obj_set_width(accent_card, lv_pct(100));
 	lv_obj_set_height(accent_card, LV_SIZE_CONTENT);
 	lv_obj_add_style(accent_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(accent_card, 12, 0);
-	lv_obj_set_style_border_width(accent_card, 0, 0);
+	theme_add_row(accent_card, 8);
 	lv_obj_set_style_shadow_width(accent_card, 0, 0);
 	lv_obj_set_style_pad_all(accent_card, 20, 0);
 	lv_obj_set_style_pad_gap(accent_card, 18, 0);
@@ -306,12 +322,7 @@ void appearance_init(gui_config_t *cfg) {
 		lv_obj_add_state(tint_toggle, LV_STATE_CHECKED);
 	}
 
-	lv_obj_t *tint_note = lv_label_create(container);
-	lv_label_set_long_mode(tint_note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(tint_note, lv_pct(100));
-	lv_obj_add_style(tint_note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(tint_note, &font_ui_22, 0);
-	lv_label_set_text(tint_note, tr("appearance_dynamic_tint_note"));
+	settingsrow_note(container, "appearance_dynamic_tint_note");
 
 	// The picture shown while the player boots, which follows the theme and
 	// the accent unless one of the user's own is chosen.
@@ -339,12 +350,7 @@ void appearance_init(gui_config_t *cfg) {
 	if (player_statusbar_always()) {
 		lv_obj_add_state(statusbar_always_toggle, LV_STATE_CHECKED);
 	}
-	lv_obj_t *statusbar_note = lv_label_create(container);
-	lv_label_set_long_mode(statusbar_note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(statusbar_note, lv_pct(100));
-	lv_obj_add_style(statusbar_note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(statusbar_note, &font_ui_22, 0);
-	lv_label_set_text(statusbar_note, tr("appearance_statusbar_always_note"));
+	settingsrow_note(container, "appearance_statusbar_always_note");
 
 	// Rounds off the four corners of the screen, over every page and overlay.
 	settingsrow_toggle(container, "appearance_rounded_corners", &rounded_corners_toggle, rounded_corners_cb);
@@ -352,12 +358,13 @@ void appearance_init(gui_config_t *cfg) {
 		lv_obj_add_state(rounded_corners_toggle, LV_STATE_CHECKED);
 	}
 
+	refresh_design_pills();
 	refresh_buttons();
 	refresh_clock_buttons();
 	refresh_accent_buttons();
 	refresh_text_size_pills();
+	size_choices();
+	theme_register_refresh(size_choices);
 	theme_register_refresh(refresh_buttons);
-	theme_register_refresh(refresh_text_size_pills);
-	theme_register_refresh(refresh_clock_buttons);
 	theme_register_refresh(refresh_accent_buttons);
 }

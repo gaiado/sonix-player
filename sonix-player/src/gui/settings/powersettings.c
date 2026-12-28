@@ -265,12 +265,7 @@ void powersettings_init(gui_config_t *cfg) {
 											 standby_after_changed_cb);
 	lv_slider_set_value(standby_slider, standby_after_index(), LV_ANIM_OFF);
 
-	lv_obj_t *standby_note = lv_label_create(container);
-	lv_label_set_long_mode(standby_note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(standby_note, lv_pct(100));
-	lv_obj_add_style(standby_note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(standby_note, &font_ui_22, 0);
-	lv_label_set_text(standby_note, tr("power_standby_mem_note"));
+	settingsrow_note(container, "power_standby_mem_note");
 
 	// The R1 charges through its PMIC, which takes a lower target voltage and a
 	// lower current rather than a percentage: two switches there, the slider
@@ -278,12 +273,7 @@ void powersettings_init(gui_config_t *cfg) {
 	bool pmic = axpcharge_applies();
 	if (pmic) {
 		settingsrow_toggle(container, "power_charge_limit_80", &axp_limit_switch, axp_limit_toggled_cb);
-		lv_obj_t *limit_note = lv_label_create(container);
-		lv_label_set_long_mode(limit_note, LV_LABEL_LONG_WRAP);
-		lv_obj_set_width(limit_note, lv_pct(100));
-		lv_obj_add_style(limit_note, &theme_style_text_dim, 0);
-		lv_obj_set_style_text_font(limit_note, &font_ui_22, 0);
-		lv_label_set_text(limit_note, tr("power_charge_limit_80_note"));
+		settingsrow_note(container, "power_charge_limit_80_note");
 		settingsrow_toggle(container, "power_charge_500ma", &axp_current_switch, axp_current_toggled_cb);
 	} else {
 		settingsrow_slider(container, "power_charge_limit", CHARGE_LIMIT_COUNT, &charge_value, &charge_slider,
@@ -300,12 +290,7 @@ void powersettings_init(gui_config_t *cfg) {
 
 	// The lock gesture for the buttons on the case (system.c).
 	settingsrow_toggle(container, "power_lock_keys_screen_off", &key_lock_switch, key_lock_toggled_cb);
-	lv_obj_t *key_lock_note = lv_label_create(container);
-	lv_label_set_long_mode(key_lock_note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(key_lock_note, lv_pct(100));
-	lv_obj_add_style(key_lock_note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(key_lock_note, &font_ui_22, 0);
-	lv_label_set_text(key_lock_note, tr("power_lock_keys_screen_off_note"));
+	settingsrow_note(container, "power_lock_keys_screen_off_note");
 
 	// Toggle and "after how long" on one card: the slider is only there while
 	// the option is on.
@@ -317,13 +302,7 @@ void powersettings_init(gui_config_t *cfg) {
 	// If the charger driver has no control node there is nothing to enforce
 	// the limit with, and saying so is better than a setting that silently
 	// does nothing.
-	charge_note = lv_label_create(container);
-	lv_label_set_long_mode(charge_note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(charge_note, lv_pct(100));
-	lv_obj_add_style(charge_note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(charge_note, &font_ui_22, 0);
-	lv_label_set_text(charge_note, pmic || power_charge_limit_supported() ? tr("power_auto_off_note")
-																	   : tr("power_charge_limit_unavailable"));
+	charge_note = settingsrow_note(container, pmic || power_charge_limit_supported() ? "power_auto_off_note" : "power_charge_limit_unavailable");
 
 	// Everything saved becomes effective now, at startup -- including the LED
 	// standby option, which lives in led.c rather than power.c.

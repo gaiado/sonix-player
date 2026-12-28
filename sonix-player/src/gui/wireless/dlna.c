@@ -394,7 +394,7 @@ void dlna_page_init(gui_config_t *cfg) {
 	lv_obj_add_style(status_label, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(status_label, &font_ui_20, 0);
 	lv_obj_set_style_text_align(status_label, LV_TEXT_ALIGN_CENTER, 0);
-	lv_obj_set_style_pad_hor(status_label, 4, 0);
+	lv_obj_add_style(status_label, &theme_style_note, 0);
 	lv_obj_set_style_pad_top(status_label, 14, 0);
 
 	// The same row as the Wi-Fi transfer page: the notice says what is missing,

@@ -227,7 +227,6 @@ static void screensettings_loaded_cb(lv_event_t *e) {
 static void refresh_brightness_slider(void) {
 	theme_apply_slider_knob(brightness_slider);
 	if (brightness_slider) {
-		lv_obj_set_style_bg_color(brightness_slider, theme()->accent, LV_PART_INDICATOR);
 		lv_obj_set_style_bg_color(brightness_slider, theme()->text_secondary, LV_PART_MAIN);
 	}
 }
@@ -242,8 +241,7 @@ static void build_screen_page(gui_config_t *cfg) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, 140);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_hor(card, 20, 0);
 	lv_obj_set_style_pad_ver(card, 14, 0);
@@ -261,7 +259,7 @@ static void build_screen_page(gui_config_t *cfg) {
 	lv_obj_align(brightness_value, LV_ALIGN_TOP_RIGHT, 0, 0);
 	lv_label_set_text(brightness_value, "");
 
-	// The Adwaita slider: thin round trough, accent fill, white knob.
+	// A thin round trough; theme_apply_slider_knob() paints the fill and the knob.
 	brightness_slider = lv_slider_create(card);
 	lv_obj_set_width(brightness_slider, lv_pct(100));
 	lv_obj_set_height(brightness_slider, 10);
@@ -273,10 +271,8 @@ static void build_screen_page(gui_config_t *cfg) {
 	lv_obj_set_style_bg_opa(brightness_slider, LV_OPA_40, LV_PART_MAIN);
 
 	lv_obj_set_style_radius(brightness_slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
-	lv_obj_set_style_bg_color(brightness_slider, theme()->accent, LV_PART_INDICATOR);
 
 	lv_obj_set_style_radius(brightness_slider, LV_RADIUS_CIRCLE, LV_PART_KNOB);
-	lv_obj_set_style_bg_color(brightness_slider, lv_color_white(), LV_PART_KNOB);
 	theme_apply_slider_knob(brightness_slider);
 	lv_obj_set_style_pad_all(brightness_slider, 8, LV_PART_KNOB);
 	lv_obj_set_style_shadow_width(brightness_slider, 8, LV_PART_KNOB);
@@ -331,8 +327,6 @@ static void build_screen_page(gui_config_t *cfg) {
 	lv_obj_add_event_cb(screensettings_screen, screensettings_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	switcher_attach_back_gesture(screensettings_screen);
 	theme_register_refresh(refresh_brightness_slider);
-	// The pills carry hand-set colours, so a theme change has to repaint them.
-	theme_register_refresh(screensaver_refresh);
 }
 
 // The developer options row is kept in a global because it appears and
@@ -368,10 +362,7 @@ static void refresh_kbtype_buttons(void) {
 		if (!kbtype_buttons[i]) {
 			continue;
 		}
-		bool on = i == active;
-		lv_obj_set_style_bg_color(kbtype_buttons[i], on ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_set_style_text_color(lv_obj_get_child(kbtype_buttons[i], 0),
-									on ? lv_color_white() : theme()->text_primary, 0);
+		theme_button_set(kbtype_buttons[i], i == active);
 	}
 }
 
@@ -387,7 +378,7 @@ static lv_obj_t *make_kbtype_pill(lv_obj_t *parent, const char *text, int t9) {
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 64);
 	lv_obj_set_style_pad_hor(btn, 22, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // the Adwaita pill
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, kbtype_pick_cb, LV_EVENT_CLICKED, (void *)(intptr_t)t9);
@@ -474,8 +465,7 @@ static void build_keyboard_page(gui_config_t *cfg) {
 	lv_obj_set_width(kb_card, lv_pct(100));
 	lv_obj_set_height(kb_card, LV_SIZE_CONTENT);
 	lv_obj_add_style(kb_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(kb_card, 12, 0);
-	lv_obj_set_style_border_width(kb_card, 0, 0);
+	theme_add_row(kb_card, 8);
 	lv_obj_set_style_shadow_width(kb_card, 0, 0);
 	lv_obj_set_style_pad_all(kb_card, 16, 0);
 	lv_obj_set_style_pad_row(kb_card, 12, 0);
@@ -502,7 +492,6 @@ static void build_keyboard_page(gui_config_t *cfg) {
 	kbtype_buttons[0] = make_kbtype_pill(kb_pills, "QWERTY", 0);
 	kbtype_buttons[1] = make_kbtype_pill(kb_pills, "T9", 1);
 	refresh_kbtype_buttons();
-	theme_register_refresh(refresh_kbtype_buttons);
 
 	switcher_attach_back_gesture(keyboard_screen);
 }

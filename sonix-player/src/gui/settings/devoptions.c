@@ -182,17 +182,6 @@ static lv_obj_t *add_path_label(lv_obj_t *card) {
 	return label;
 }
 
-// A note under a card rather than a subtitle inside it: a sentence about when
-// to use the switch, too long to sit on the row without crowding the name.
-static void add_note(lv_obj_t *container, const char *key) {
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr(key));
-}
-
 static void adb_toggled_cb(lv_event_t *e) {
 	(void)e;
 	adb_wanted = lv_obj_has_state(adb_switch, LV_STATE_CHECKED);
@@ -252,7 +241,7 @@ void devoptions_init(gui_config_t *cfg) {
 	// thing the launcher needs to check; turning the switch off removes it, so
 	// a bad binary can never leave the device stuck on the card build.
 	settingsrow_toggle(container, "devoptions_sd_devboot", &sd_devboot_switch, sd_devboot_toggled_cb);
-	add_note(container, "devoptions_sd_devboot_note");
+	settingsrow_note(container, "devoptions_sd_devboot_note");
 	update_sd_devboot_row();
 
 	lv_obj_t *log_card = settingsrow_toggle(container, "devoptions_log_to_microsd", &log_switch, log_toggled_cb);
@@ -266,14 +255,14 @@ void devoptions_init(gui_config_t *cfg) {
 	if (library_log_database()) {
 		lv_obj_add_state(db_log_switch, LV_STATE_CHECKED);
 	}
-	add_note(container, "devoptions_dbtrace_note");
+	settingsrow_note(container, "devoptions_dbtrace_note");
 
 	// A file of its own, so it works with the log above off and is the one
 	// thing to send about a device that will not connect.
 	lv_obj_t *bt_card = settingsrow_toggle(container, "devoptions_bluetooth_log", &bt_log_switch, bt_log_toggled_cb);
 	bt_log_name_label = lv_obj_get_child(bt_card, 0);
 	bt_log_path_label = add_path_label(bt_card);
-	add_note(container, "devoptions_bluetooth_log_note");
+	settingsrow_note(container, "devoptions_bluetooth_log_note");
 
 	// Opens the page showing RAM and running processes. A navigation row with a
 	// chevron, like the developer options entry on the previous page.

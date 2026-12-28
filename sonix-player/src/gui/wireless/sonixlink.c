@@ -934,7 +934,7 @@ void sonixlink_page_init(gui_config_t *cfg) {
 	lv_obj_add_style(status_label, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(status_label, &font_ui_22, 0);
 	lv_obj_set_style_text_align(status_label, LV_TEXT_ALIGN_CENTER, 0);
-	lv_obj_set_style_pad_hor(status_label, 4, 0);
+	lv_obj_add_style(status_label, &theme_style_note, 0);
 	lv_obj_set_style_margin_top(status_label, 20, 0);
 
 	// The notice says what is missing; these lead to where it is fixed. Two
@@ -953,6 +953,8 @@ void sonixlink_page_init(gui_config_t *cfg) {
 	lv_obj_set_flex_grow(wifi_half, 1);
 	lv_obj_set_width(bluetooth_half, 1);
 	lv_obj_set_flex_grow(bluetooth_half, 1);
+	theme_row_alone(wifi_half);
+	theme_row_alone(bluetooth_half);
 	hide(links_row);
 
 	page_timer = lv_timer_create(page_poll_cb, PAGE_POLL_MS, NULL);

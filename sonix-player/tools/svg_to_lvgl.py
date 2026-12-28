@@ -17,9 +17,17 @@ Two kinds of icon come out of this:
     an active and an inactive button.
   * PNGs are emitted with their own colours intact, for artwork that is not a
     single-colour glyph -- the main menu tiles.
+
+The Breeze design has its own drawing of most of them, named in BREEZE and
+BREEZE_COLOR below and written to src/gui/shell/icons_breeze.c at the size of
+the icon each one stands in for. To write only that file, leaving icons.c as
+it is:
+
+    python3 tools/svg_to_lvgl.py breeze
 """
 
 import os
+import re
 import sys
 
 try:
@@ -34,6 +42,8 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICON_DIR = os.path.join(REPO_ROOT, "assets", "icons")
 OUT_C = os.path.join(REPO_ROOT, "src", "gui", "shell", "icons.c")
 OUT_H = os.path.join(REPO_ROOT, "src", "gui", "shell", "icons.h")
+BREEZE_DIR = os.path.join(ICON_DIR, "breeze")
+OUT_BREEZE_C = os.path.join(REPO_ROOT, "src", "gui", "shell", "icons_breeze.c")
 
 # (svg file, C identifier, pixel size).
 #
@@ -456,6 +466,252 @@ COLOR_ICONS = [
     ("podcast-badge.png", "podcast_badge", 52),
 ]
 
+# The Breeze design's drawing of each glyph above, by C identifier. The value is
+# a file under assets/icons/breeze, which keeps the folders of KDE's own theme,
+# or THIN: Breeze has no such drawing, and the icon's own is used with its
+# strokes at the weight of Breeze's. An icon that is in neither table (the
+# AirPods, the services' logos, the heart) is the same in both designs.
+THIN = None
+BREEZE = {
+    "chevron_left": "actions/22/go-previous",
+    "chevron_right": "actions/22/go-next",
+    "chevron_up": "actions/22/go-up",
+    "chevron_down": "actions/22/go-down",
+    "check": "actions/22/checkmark",
+    "check_small": "actions/22/checkmark",
+    "close": "actions/22/window-close",
+    "clear": "actions/22/edit-clear",
+    "eye": "actions/22/password-show-on",
+    "eye_off": "actions/22/password-show-off",
+    "folder": "places/22/folder-symbolic",
+    "folder_corner": "places/22/folder-symbolic",
+    "folder_root": THIN,
+    "folder_new": "actions/22/folder-new",
+    "folder_open": "actions/22/document-open-folder",
+    "file": THIN,
+    "music_settings": "actions/22/configure",
+    "book_finished": THIN,
+    "audio_waveform": THIN,
+    "autoeq_update": THIN,
+    "repeat_all": "actions/22/media-playlist-repeat",
+    "repeat_one": "actions/22/media-playlist-repeat-song",
+    "repeat_off": THIN,
+    "shuffle": "actions/22/media-playlist-shuffle",
+    "shuffle_repeat": THIN,
+    "play": "actions/22/media-playback-start",
+    "play_large": "actions/22/media-playback-start",
+    "play_small": "actions/22/media-playback-start",
+    "play_status": "actions/22/media-playback-start",
+    "pause": "actions/22/media-playback-pause",
+    "pause_large": "actions/22/media-playback-pause",
+    "pause_small": "actions/22/media-playback-pause",
+    "pause_status": "actions/22/media-playback-pause",
+    "stop": "actions/22/media-playback-stop",
+    "skip_back": "actions/22/media-skip-backward",
+    "skip_back_large": "actions/22/media-skip-backward",
+    "skip_forward": "actions/22/media-skip-forward",
+    "skip_forward_large": "actions/22/media-skip-forward",
+    "circle_play": THIN,
+    "now_playing": THIN,
+    "airplay_status": THIN,
+    "airplay_quick": THIN,
+    "airplay_page": THIN,
+    "sonixlink_status": "devices/22/smartphone",
+    "sonixlink_quick": "devices/22/smartphone",
+    "library_checking": THIN,
+    "library_checked": THIN,
+    "music_note": "actions/22/view-media-track",
+    "music2": "actions/22/view-media-track",
+    "radio_player": THIN,
+    "dlna_page": THIN,
+    # The shell alone is drawn for this: the level inside it is a widget laid
+    # over a cavity whose place is fixed in topbar.c and ebookbar.c.
+    "battery": "sonix/battery",
+    "battery_small": "sonix/battery",
+    "battery_charging_body": "sonix/battery-charging-body",
+    "battery_warning": THIN,
+    "volume_mute": "status/22/audio-volume-muted",
+    "volume_low": "status/22/audio-volume-low",
+    "volume_high": "status/22/audio-volume-high",
+    "headphones": "devices/22/audio-headphones",
+    "headphones_big": "devices/22/audio-headphones",
+    "usbaudioout": THIN,
+    "power_off": "actions/22/system-shutdown",
+    "reboot": "actions/22/system-reboot",
+    "artist": "actions/22/view-media-artist",
+    "artist_album": THIN,
+    "genre": "actions/22/view-media-genre",
+    "album": "actions/22/view-media-album-cover",
+    "album_corner": "actions/22/view-media-album-cover",
+    "album_big": "actions/22/view-media-album-cover",
+    "podcast_list": THIN,
+    "podcast_cover": THIN,
+    "podcast_episodes": THIN,
+    "sort_az": "actions/22/view-sort-ascending-name",
+    "sort_za": "actions/22/view-sort-descending-name",
+    # Date and year each keep their own calendar: Breeze has one pair of arrows
+    # for both, and the button would not say which of the two is in force.
+    "sort_date_old": THIN,
+    "sort_date_new": THIN,
+    "sort_year_asc": THIN,
+    "sort_year_desc": THIN,
+    "sort_played": "actions/22/view-history",
+    "sort_series": "actions/22/format-list-ordered",
+    "arrow_down_up": THIN,
+    "ellipsis_vertical": "actions/22/overflow-menu",
+    "list_music": "actions/22/view-media-playlist",
+    "list_plus": "actions/22/media-playlist-append",
+    "list_queue": THIN,
+    "list_x": THIN,
+    "star": "status/22/non-starred",
+    "star_corner": "status/22/non-starred",
+    "star_filled": "status/22/starred",
+    "star_plus": THIN,
+    "star_x": THIN,
+    "search": "actions/22/edit-find",
+    "wifi": "status/22/network-wireless-signal-excellent",
+    "wifi_max": "status/22/network-wireless-signal-excellent",
+    "wifi_high": "status/22/network-wireless-signal-good",
+    "wifi_low": "status/22/network-wireless-signal-weak",
+    "wifi_zero": "status/22/network-wireless-signal-none",
+    "wifi_off": THIN,
+    "wifi_search": THIN,
+    "bluetooth": "devices/22/network-bluetooth",
+    "bluetooth_status": "devices/22/network-bluetooth",
+    "bluetooth_search": THIN,
+    "bluetooth_receiver": THIN,
+    "bluetooth_connecting": THIN,
+    "change_codec": THIN,
+    "sun": "actions/22/brightness-high",
+    "shift": THIN,
+    "caps_lock": THIN,
+    "delete": THIN,
+    "space": THIN,
+    "mseb": "actions/22/adjustlevels",
+    "equalizer": "actions/22/view-media-equalizer",
+    "peq_quick": "actions/22/labplot-xy-curve",
+    "lineout": THIN,
+    "fade_track": THIN,
+    "low_gain": THIN,
+    "high_gain": THIN,
+    "wifi_transfer_quick": THIN,
+    "sleep_music_quick": THIN,
+    "sleep_audiobook_quick": THIN,
+    "sleep_podcast_quick": THIN,
+    "gapless_on_quick": THIN,
+    "gapless_off_quick": THIN,
+    "files_music": "mimetypes/22/audio-x-generic",
+    "files_audiobook": THIN,
+    "files_playlist": "actions/22/view-media-playlist",
+    "files_image": "mimetypes/22/image-x-generic",
+    "files_text": "mimetypes/22/text-x-generic",
+    "files_update": THIN,
+    "files_game": "devices/22/input-gamepad",
+    "files_book": THIN,
+    "file_down": THIN,
+    "playlist_overwrite_alert": THIN,
+    "trash": "actions/22/edit-delete",
+    "grip": "actions/22/handle-sort",
+    "reorder": THIN,
+    "select_mode": "actions/22/edit-select-all",
+    "plus": "actions/22/list-add",
+    "minus": THIN,
+    "import": "actions/22/document-import",
+    "reset": "actions/22/edit-reset",
+    "circle_check": THIN,
+    "circle_alert": THIN,
+    "book_headphones": THIN,
+    "book_headphones_row": THIN,
+    "sd_card": "devices/22/media-flash-sd-mmc",
+    "download_badge": "actions/22/download",
+    "download": "actions/22/download",
+    "lyrics_search": THIN,
+    "radio_recent": THIN,
+    "radio_custom": THIN,
+    "refresh": "actions/22/view-refresh",
+    "prev_10": "sonix/prev-10",
+    "next_10": "sonix/next-10",
+    "prev_30": "sonix/prev-30",
+    "next_30": "sonix/next-30",
+    "prev_60": "sonix/prev-60",
+    "next_60": "sonix/next-60",
+    "chapter": "actions/22/view-list-details",
+    "play_speed": "actions/22/speedometer",
+    "zap": THIN,
+    "zap_off": THIN,
+    "qobuz_quality": THIN,
+    "log_out": THIN,
+    "swap_remap": THIN,
+    "save_state": "actions/22/document-save",
+    "load_state": "actions/22/document-open",
+    "loader_small": THIN,
+    "loader_big": THIN,
+    "ebook_chapter": "actions/22/view-list-details",
+    "ebook_font": THIN,
+    "ebook_theme": THIN,
+    "ebook_turn_fast": THIN,
+    "ebook_turn_slide": THIN,
+    "ebook_turn_vertical": THIN,
+    "ebook_cover": THIN,
+    "ebook_cover_small": THIN,
+    "bookmark": "actions/22/bookmarks",
+    "bookmark_check": THIN,
+}
+
+# The Breeze glyphs that reach the edge of their 22 px, and keep all of it.
+BREEZE_WIDE = {
+    "actions/22/edit-clear",
+    "actions/22/media-skip-backward",
+    "actions/22/media-skip-forward",
+    "status/22/network-wireless-signal-excellent",
+    "status/22/network-wireless-signal-good",
+    "status/22/network-wireless-signal-none",
+    "status/22/network-wireless-signal-weak",
+}
+
+# The same for the coloured artwork. Either one of KDE's own full-colour icons,
+# or (glyph, colour): a Breeze glyph in white on a tile of one of the Breeze
+# colours, for the sections Breeze has only a one-colour drawing of. The glyph
+# is a file as in BREEZE, or the name of an SVG of ours, drawn thin.
+BREEZE_COLOR = {
+    "menu_music": "apps/48/juk",
+    "menu_streaming": "apps/48/plasma-media-center",
+    "menu_wireless": "apps/48/internet-web-browser",
+    "menu_audiobooks": "mimetypes/64/audiobook",
+    "menu_settings": "apps/48/systemsettings",
+    "menu_more": "categories/32/applications-all",
+    "menu_all": ("actions/22/view-media-track", "#2980b9"),
+    "menu_album": ("actions/22/view-media-album-cover", "#8e44ad"),
+    "menu_artist": ("actions/22/view-media-artist", "#c0392b"),
+    "menu_album_artist": ("artist-album.svg", "#d35400"),
+    "menu_genre": ("actions/22/view-media-genre", "#16a085"),
+    "menu_year": ("actions/22/view-calendar", "#c0392b"),
+    "menu_favourites": ("status/22/starred", "#d98300"),
+    "menu_most_played": ("actions/22/office-chart-bar", "#27894c"),
+    "menu_explorer": ("places/22/folder-symbolic", "#1f8f9f"),
+    "menu_playlist": ("actions/22/view-media-playlist", "#2c6fa8"),
+    "menu_wifi_settings": ("status/22/network-wireless-signal-excellent", "#2980b9"),
+    "menu_bluetooth": ("devices/22/network-bluetooth", "#1d5fa8"),
+    "menu_airplay": ("airplay-status.svg", "#6c4fb3"),
+    "menu_wifi_transfer": ("actions/22/cloud-upload", "#16a085"),
+    "menu_sonixlink": ("devices/22/smartphone", "#d35400"),
+    "menu_dlna": ("dlna-quick.svg", "#27894c"),
+    "menu_radio": ("devices/22/radio", "#8e44ad"),
+    "menu_podcast": ("actions/22/podcast-amarok", "#6c4fb3"),
+    "menu_audiobook_library": ("book-headphones.svg", "#d98300"),
+    "menu_audiobook_series": ("actions/22/format-list-ordered", "#16a085"),
+    "menu_audiobook_author": ("actions/22/view-media-artist", "#c0392b"),
+    "menu_audiobook_continue": ("actions/22/view-history", "#2980b9"),
+    "menu_dac": ("lineout.svg", "#8e44ad"),
+    "menu_gearboy": "devices/64/input-gaming",
+    "menu_books": ("ebook-cover.svg", "#2c6fa8"),
+    "menu_file_explorer": "apps/48/system-file-manager",
+    "menu_metronome": "apps/48/kronometer",
+    "dac_page": ("lineout.svg", "#8e44ad"),
+    "sonixlink_page": ("devices/22/smartphone", "#d35400"),
+    "bluetooth_receiver_page": ("devices/22/network-bluetooth", "#1d5fa8"),
+}
+
 
 def render(svg_path, size):
     """SVG -> list of BGRA bytes, forced to white so recolouring works.
@@ -501,6 +757,114 @@ def c_array(data, per_line=12):
     return "\n".join(lines)
 
 
+def breeze_svg(path):
+    """The text of one of KDE's one-colour SVGs, ready to be read for its alpha.
+
+    Breeze draws its 22 px glyphs with a margin wider than the other icons
+    have; one pixel of it is cut off each side, so that both sets fill the same
+    box alike. The colour, which the original takes from the desktop's scheme,
+    becomes white.
+    """
+    with open(os.path.join(BREEZE_DIR, path + ".svg"), encoding="utf-8") as f:
+        svg = f.read()
+    svg = re.sub(r"<style.*?</style>", "", svg, flags=re.S).replace("currentColor", "#ffffff")
+    root = re.search(r"<svg\b[^>]*>", svg, re.S).group(0)
+    clean = re.sub(r"\s(viewBox|width|height|x|y)=(\"[^\"]*\"|'[^']*')", "", root)
+    box = "1 1 20 20"
+    if path.startswith("sonix/"):
+        box = "0 0 24 24"
+    elif path in BREEZE_WIDE:
+        box = "0 0 22 22"
+    return svg[svg.index(root):].replace(root, clean[:-1] + ' viewBox="%s">' % box, 1)
+
+
+def thin_svg(filename):
+    """One of our own SVGs with the line of a Breeze glyph: thinner, square ends."""
+    with open(os.path.join(ICON_DIR, filename), encoding="utf-8") as f:
+        svg = f.read()
+    svg = re.sub(r"<!--.*?-->", "", svg, flags=re.S).replace("currentColor", "#ffffff")
+    svg = re.sub(r'stroke-width="[\d.]+"', 'stroke-width="1.25"', svg)
+    svg = re.sub(r"stroke-width:[\d.]+(px)?", "stroke-width:1.25", svg).replace("stroke:black", "stroke:#ffffff")
+    svg = svg.replace("stroke-linecap:round", "stroke-linecap:square").replace("stroke-linejoin:round", "stroke-linejoin:miter")
+    svg = svg.replace('stroke-linecap="round"', 'stroke-linecap="square"')
+    svg = svg.replace('stroke-linejoin="round"', 'stroke-linejoin="miter"')
+    return svg[svg.index("<svg"):]
+
+
+def tile_svg(glyph, colour):
+    """A white glyph on a coloured tile, in the manner of a Breeze app icon."""
+    inner = thin_svg(glyph) if glyph.endswith(".svg") else breeze_svg(glyph)
+    root = re.search(r"<svg\b[^>]*>", inner, re.S).group(0)
+    placed = re.sub(r'\s(width|height)="[^"]*"', "", root)[:-1] + ' x="16" y="15" width="32" height="32">'
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+        '<rect x="4" y="5" width="56" height="56" rx="5" fill="#000000" fill-opacity="0.25"/>'
+        '<rect x="4" y="4" width="56" height="55" rx="5" fill="%s"/>'
+        '<path d="M9 4h46a5 5 0 0 1 5 5v1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5V9a5 5 0 0 1 5-5z"'
+        ' fill="#ffffff" fill-opacity="0.25"/>%s</svg>' % (colour, inner.replace(root, placed, 1))
+    )
+
+
+def write_breeze():
+    parts = []
+    table = []
+    known = {name for _, name, _ in ICONS + COLOR_ICONS}
+    for name in list(BREEZE) + list(BREEZE_COLOR):
+        if name not in known:
+            sys.exit("no such icon: %s" % name)
+
+    for filename, name, size in ICONS + COLOR_ICONS:
+        if name in BREEZE:
+            path = BREEZE[name]
+            svg = thin_svg(filename) if path is THIN else breeze_svg(path)
+            source = "%s, thin" % filename if path is THIN else "breeze/%s.svg" % path
+            data, w, h = render_text(svg, size, False)
+        elif name in BREEZE_COLOR:
+            path = BREEZE_COLOR[name]
+            if isinstance(path, tuple):
+                svg = tile_svg(*path)
+                source = "%s on %s" % path
+            else:
+                with open(os.path.join(BREEZE_DIR, path + ".svg"), encoding="utf-8") as f:
+                    svg = f.read()
+                source = "breeze/%s.svg" % path
+            data, w, h = render_text(svg, size, True)
+        else:
+            continue
+        parts.append(
+            "// %s, %dx%d\nstatic const uint8_t breeze_%s_data[%d] = {\n%s\n};\n" % (source, w, h, name, len(data), c_array(data))
+        )
+        table.append("\t{&icon_%s, breeze_%s_data}," % (name, name))
+
+    with open(OUT_BREEZE_C, "w") as f:
+        f.write(
+            "/*\n"
+            " * GENERATED FILE -- do not edit by hand.\n"
+            " * Produced by tools/svg_to_lvgl.py, for the most part from the Breeze icons\n"
+            " * of KDE in assets/icons/breeze (LGPL-3.0-or-later, see the README there).\n"
+            " *\n"
+            " * Each bitmap has the size and the format of the icon it stands in for.\n"
+            " */\n\n"
+            '#include "iconset.h"\n\n#include "icons.h"\n\n'
+        )
+        f.write("\n".join(parts))
+        f.write("\niconset_entry_t iconset_breeze[] = {\n%s\n};\n" % "\n".join(table))
+        f.write("\nconst int iconset_breeze_count = sizeof(iconset_breeze) / sizeof(iconset_breeze[0]);\n")
+    print("wrote %s, %d icons" % (OUT_BREEZE_C, len(table)))
+
+
+def render_text(svg, size, keep_colour):
+    """An SVG's text -> list of BGRA bytes, in white or in its own colours."""
+    width, height = size if isinstance(size, tuple) else (size, size)
+    png = cairosvg.svg2png(bytestring=svg.encode("utf-8"), output_width=width, output_height=height)
+    img = Image.open(io.BytesIO(png)).convert("RGBA")
+    raw = img.tobytes()
+    out = bytearray()
+    for i in range(0, len(raw), 4):
+        out += bytes((raw[i + 2], raw[i + 1], raw[i], raw[i + 3]) if keep_colour else (255, 255, 255, raw[i + 3]))
+    return bytes(out), img.width, img.height
+
+
 def main():
     parts_c = []
     parts_h = []
@@ -518,7 +882,7 @@ def main():
         parts_c.append(
             "// %s, %dx%d\n"
             "static const uint8_t icon_%s_data[] = {\n%s\n};\n\n"
-            "const lv_image_dsc_t icon_%s = {\n"
+            "lv_image_dsc_t icon_%s = {\n"
             "\t.header = {\n"
             "\t\t.magic = LV_IMAGE_HEADER_MAGIC,\n"
             "\t\t.cf = LV_COLOR_FORMAT_ARGB8888,\n"
@@ -531,7 +895,7 @@ def main():
             "};\n"
             % (filename, w, h, name, c_array(data), name, w, h, w * 4, name, name)
         )
-        parts_h.append("extern const lv_image_dsc_t icon_%s;" % name)
+        parts_h.append("extern lv_image_dsc_t icon_%s;" % name)
 
     header = (
         "/*\n"
@@ -539,6 +903,9 @@ def main():
         " * Produced from the SVGs in assets/icons by tools/svg_to_lvgl.py.\n"
         " *\n"
         " * White ARGB8888 bitmaps: tint them with lv_obj_set_style_image_recolor().\n"
+        " *\n"
+        " * Not const, for icons_use_breeze() (iconset.h), which points them at the\n"
+        " * other design's bitmaps. Nothing else writes to them.\n"
         " */\n\n"
     )
 
@@ -558,4 +925,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] != ["breeze"]:
+        main()
+    write_breeze()

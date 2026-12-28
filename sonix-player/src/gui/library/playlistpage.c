@@ -36,7 +36,6 @@ lv_obj_t *playlistpage_screen;
 
 #define ROW_HEIGHT 88
 #define ROW_GAP 8
-#define ROW_RADIUS 12
 #define PLAYLIST_NAME_MAX 200
 
 static gui_config_t *config;
@@ -438,10 +437,9 @@ static lv_obj_t *add_row(const char *name, const char *subtitle, const lv_image_
 	lv_obj_set_size(row, lv_pct(100), ROW_HEIGHT);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, ROW_GAP);
 	lv_obj_set_style_shadow_width(row, 0, 0);
-	lv_obj_set_style_pad_hor(row, 16, 0);
+	lv_obj_add_style(row, &theme_style_row_inset, 0);
 	lv_obj_set_style_pad_ver(row, 10, 0);
 	lv_obj_set_style_pad_column(row, 14, 0);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
@@ -708,10 +706,9 @@ static void report_add_entry(const import_entry_t *entry) {
 	lv_obj_t *card = lv_obj_create(import_body);
 	lv_obj_set_size(card, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, ROW_GAP);
 	lv_obj_set_style_shadow_width(card, 0, 0);
-	lv_obj_set_style_pad_hor(card, 16, 0);
+	lv_obj_add_style(card, &theme_style_row_inset, 0);
 	lv_obj_set_style_pad_ver(card, 14, 0);
 	lv_obj_set_style_pad_row(card, 6, 0);
 	lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
@@ -991,10 +988,9 @@ static void import_add_candidate_row(int index) {
 	lv_obj_set_size(row, lv_pct(100), ROW_HEIGHT);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, ROW_GAP);
 	lv_obj_set_style_shadow_width(row, 0, 0);
-	lv_obj_set_style_pad_hor(row, 16, 0);
+	lv_obj_add_style(row, &theme_style_row_inset, 0);
 	lv_obj_set_style_pad_ver(row, 10, 0);
 	lv_obj_set_style_pad_column(row, 14, 0);
 	lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
@@ -1221,10 +1217,9 @@ static void rebuild_rows(void) {
 	lv_obj_set_size(new_row, lv_pct(100), ROW_HEIGHT);
 	lv_obj_add_style(new_row, &theme_style_card, 0);
 	lv_obj_add_style(new_row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(new_row, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(new_row, 0, 0);
+	theme_add_row(new_row, ROW_GAP);
 	lv_obj_set_style_shadow_width(new_row, 0, 0);
-	lv_obj_set_style_pad_hor(new_row, 16, 0);
+	lv_obj_add_style(new_row, &theme_style_row_inset, 0);
 	lv_obj_set_style_pad_column(new_row, 14, 0);
 	lv_obj_set_flex_flow(new_row, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(new_row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -1433,7 +1428,7 @@ void playlistpage_init(gui_config_t *cfg) {
 	lv_obj_set_scrollbar_mode(name_field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(name_field, LV_ALIGN_TOP_LEFT, cfg->padding, cfg->padding + cfg->top_bar_height + 60);
 	lv_obj_add_style(name_field, &theme_style_card, 0);
-	lv_obj_set_style_radius(name_field, 12, 0);
+	theme_add_field(name_field, true);
 	lv_obj_set_style_border_width(name_field, 0, 0);
 	lv_obj_set_style_shadow_width(name_field, 0, 0);
 	lv_obj_set_style_pad_all(name_field, 14, 0);
@@ -1497,16 +1492,15 @@ void playlistpage_init(gui_config_t *cfg) {
 	import_action = lv_btn_create(import_layer);
 	lv_obj_set_size(import_action, cfg->screen_width - 2 * cfg->padding, 62);
 	lv_obj_align(import_action, LV_ALIGN_BOTTOM_MID, 0, -cfg->padding);
-	lv_obj_set_style_bg_color(import_action, theme()->accent, 0);
+	theme_button_set(import_action, true);
 	lv_obj_set_style_border_width(import_action, 0, 0);
 	lv_obj_set_style_shadow_width(import_action, 0, 0);
-	lv_obj_set_style_radius(import_action, 12, 0);
+	theme_add_corner(import_action, 12);
 	lv_obj_add_event_cb(import_action, import_action_cb, LV_EVENT_CLICKED, NULL);
 
 	import_action_label = lv_label_create(import_action);
 	lv_label_set_text(import_action_label, tr("playlist_import"));
 	lv_obj_set_style_text_font(import_action_label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(import_action_label, lv_color_white(), 0);
 	lv_obj_center(import_action_label);
 
 	int import_top = content_top;

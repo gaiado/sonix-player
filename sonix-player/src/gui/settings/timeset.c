@@ -31,6 +31,9 @@
 static lv_obj_t *panel;
 static lv_obj_t *header_row; // the chevron and the title, on one row
 static lv_obj_t *title_label;
+static lv_obj_t *tz_title;
+static lv_obj_t *content_box; // the cards, under the title
+static int content_gap;
 static lv_obj_t *roller_day;
 static lv_obj_t *roller_month;
 static lv_obj_t *roller_year;
@@ -89,11 +92,7 @@ static void dst_paint(void) {
 			continue;
 		}
 		bool active = (i == 1) == on;
-		lv_obj_set_style_bg_color(dst_pills[i], active ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_t *label = lv_obj_get_child(dst_pills[i], 0);
-		if (label) {
-			lv_obj_set_style_text_color(label, active ? lv_color_white() : theme()->text_primary, 0);
-		}
+		theme_button_set(dst_pills[i], active);
 	}
 }
 
@@ -317,9 +316,6 @@ static const timezone_t TIMEZONES[] = {
 
 #define TIMEZONE_COUNT ((int)(sizeof(TIMEZONES) / sizeof(TIMEZONES[0])))
 
-// The green every list in this interface uses to mark the chosen entry.
-#define TZ_CHECK_GREEN lv_color_make(46, 194, 126)
-
 static lv_obj_t *tz_checks[TIMEZONE_COUNT];
 
 // "UTC+01:00". Always with a sign and always two digits: lined up in a column,
@@ -474,8 +470,7 @@ static lv_obj_t *make_card(lv_obj_t *parent) {
 	lv_obj_t *card = lv_obj_create(parent);
 	lv_obj_set_size(card, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 14, 0);
 	lv_obj_set_style_pad_gap(card, 10, 0);
@@ -833,8 +828,29 @@ void timeset_show_first_boot(void) {
 	}
 }
 
+// The two titles and the top of the cards. In Breeze the header has an edge, so
+// the cards scroll out of sight under it and start a little way below.
+static void place_under_header(void) {
+	bool breeze = theme_get_design() == THEME_DESIGN_BREEZE;
+	lv_obj_t *const heads[] = {title_label, tz_title};
+	for (size_t i = 0; i < sizeof(heads) / sizeof(heads[0]); i++) {
+		if (heads[i]) {
+			lv_obj_set_style_text_font(heads[i], breeze ? &font_ui_28 : &font_ui_32, 0);
+		}
+	}
+	if (content_box) {
+		lv_obj_set_style_margin_top(content_box, breeze ? content_gap : 0, 0);
+		lv_obj_set_style_pad_top(content_box, breeze ? 14 : content_gap, 0);
+	}
+	if (tz_list) {
+		lv_obj_set_style_margin_top(tz_list, breeze ? content_gap : 0, 0);
+		lv_obj_set_style_pad_top(tz_list, breeze ? 4 : content_gap, 0);
+	}
+}
+
 // Re-paints the rollers' hand-set colours after a theme or accent switch.
 static void timeset_refresh_theme(void) {
+	place_under_header();
 	lv_obj_t *const rollers[] = {roller_day, roller_month, roller_year, roller_hour, roller_minute, roller_ampm};
 	for (size_t i = 0; i < sizeof(rollers) / sizeof(rollers[0]); i++) {
 		if (!rollers[i]) {
@@ -845,19 +861,7 @@ static void timeset_refresh_theme(void) {
 		lv_obj_set_style_text_color(rollers[i], theme()->accent, LV_PART_SELECTED);
 	}
 
-	// And the pill: its fill is set by hand when the page is built, so it holds
-	// whichever accent was live then.
-	if (confirm_btn) {
-		lv_obj_set_style_bg_color(confirm_btn, theme()->accent, 0);
-	}
-
 	tabbar_set_active(&mode_tabs, clock_auto_enabled() ? MODE_AUTOMATIC : MODE_MANUAL);
-
-	// Standard time and daylight saving, for the same reason. Those two carry
-	// no shared style at all -- both the fill and the ink are decided in
-	// dst_paint() -- so each is a snapshot of the palette at the moment the page
-	// was built or a pill was last tapped.
-	dst_paint();
 }
 
 // The zone list is a panel over the Date and time one, not a screen. Date and
@@ -880,6 +884,7 @@ static void build_timezone_panel(gui_config_t *cfg) {
 	lv_obj_set_flex_align(tz_panel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_gap(tz_panel, 0, 0);
 
+	settingsrow_header(tz_panel, cfg);
 	lv_obj_t *head = lv_obj_create(tz_panel);
 	lv_obj_set_size(head, lv_pct(100), TIMESET_HEADER_BTN);
 	lv_obj_set_style_bg_opa(head, LV_OPA_TRANSP, 0);
@@ -908,7 +913,7 @@ static void build_timezone_panel(gui_config_t *cfg) {
 	lv_obj_t *head_title = lv_label_create(head);
 	lv_label_set_text(head_title, tr("timeset_time_zone"));
 	lv_obj_add_style(head_title, &theme_style_text, 0);
-	lv_obj_set_style_text_font(head_title, &font_ui_32, 0);
+	tz_title = head_title;
 
 	tz_list = lv_obj_create(tz_panel);
 	lv_obj_set_width(tz_list, lv_pct(100));
@@ -917,7 +922,6 @@ static void build_timezone_panel(gui_config_t *cfg) {
 	lv_obj_set_style_border_width(tz_list, 0, 0);
 	lv_obj_set_style_pad_hor(tz_list, cfg->padding, 0);
 	lv_obj_set_style_pad_ver(tz_list, 10, 0);
-	lv_obj_set_style_pad_top(tz_list, cfg->padding, 0); // as above: the breathing room of the other pages
 	lv_obj_set_style_pad_gap(tz_list, 8, 0);
 	lv_obj_set_flex_flow(tz_list, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_flex_align(tz_list, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -928,8 +932,7 @@ static void build_timezone_panel(gui_config_t *cfg) {
 		lv_obj_set_size(row, lv_pct(100), 74);
 		lv_obj_add_style(row, &theme_style_card, 0);
 		lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row, 12, 0);
-		lv_obj_set_style_border_width(row, 0, 0);
+		theme_add_row(row, 8);
 		lv_obj_set_style_shadow_width(row, 0, 0);
 		lv_obj_set_style_pad_hor(row, 20, 0);
 		lv_obj_set_style_pad_ver(row, 0, 0);
@@ -961,8 +964,7 @@ static void build_timezone_panel(gui_config_t *cfg) {
 
 		tz_checks[i] = lv_image_create(row);
 		lv_image_set_src(tz_checks[i], &icon_check);
-		lv_obj_set_style_image_recolor(tz_checks[i], TZ_CHECK_GREEN, 0);
-		lv_obj_set_style_image_recolor_opa(tz_checks[i], LV_OPA_COVER, 0);
+		lv_obj_add_style(tz_checks[i], &theme_style_marked, 0);
 		lv_obj_set_hidden(tz_checks[i], true);
 	}
 }
@@ -1007,6 +1009,11 @@ void timeset_init(gui_config_t *cfg) {
 	// title follows it.
 	lv_obj_set_style_pad_top(panel, cfg->padding + cfg->top_bar_height, 0);
 
+	// Up to the top of the screen: on first boot there is no status bar over it.
+	lv_obj_t *strip = settingsrow_header(panel, cfg);
+	lv_obj_set_height(strip, settingsrow_content_top(cfg));
+	lv_obj_set_y(strip, -lv_obj_get_style_pad_top(panel, LV_PART_MAIN));
+
 	// The chevron and the title on a real row inside the column, not pinned
 	// above it: a pinned header stays put while a centred column grows, and a
 	// column tall enough rises over it. The language page keeps its header in
@@ -1043,7 +1050,6 @@ void timeset_init(gui_config_t *cfg) {
 	title_label = lv_label_create(header_row);
 	lv_label_set_text(title_label, tr("date_and_time"));
 	lv_obj_add_style(title_label, &theme_style_text, 0);
-	lv_obj_set_style_text_font(title_label, &font_ui_32, 0);
 
 	// Everything else goes in a container that takes what is left and centres
 	// it: the cards sit in the middle of the space below the header, not in the
@@ -1059,7 +1065,9 @@ void timeset_init(gui_config_t *cfg) {
 	// The same gap between title and content as every other page: on settingsrow
 	// pages the content starts one padding below the header row (see
 	// settingsrow_content_top).
-	lv_obj_set_style_pad_top(content, cfg->padding, 0);
+	content_box = content;
+	content_gap = cfg->padding;
+	place_under_header();
 	lv_obj_set_style_pad_gap(content, 18, 0);
 	lv_obj_set_clickable(content, false);
 	lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
@@ -1124,8 +1132,7 @@ void timeset_init(gui_config_t *cfg) {
 	lv_obj_set_size(tz_card, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_add_style(tz_card, &theme_style_card, 0);
 	lv_obj_add_style(tz_card, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(tz_card, 12, 0);
-	lv_obj_set_style_border_width(tz_card, 0, 0);
+	theme_add_row(tz_card, 8);
 	lv_obj_set_style_shadow_width(tz_card, 0, 0);
 	lv_obj_set_style_pad_hor(tz_card, 20, 0);
 	lv_obj_set_style_pad_ver(tz_card, 16, 0);
@@ -1154,8 +1161,7 @@ void timeset_init(gui_config_t *cfg) {
 	dst_card = lv_obj_create(content);
 	lv_obj_set_size(dst_card, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_add_style(dst_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(dst_card, 12, 0);
-	lv_obj_set_style_border_width(dst_card, 0, 0);
+	theme_add_row(dst_card, 8);
 	lv_obj_set_style_shadow_width(dst_card, 0, 0);
 	lv_obj_set_style_pad_hor(dst_card, 20, 0);
 	lv_obj_set_style_pad_ver(dst_card, 14, 0);
@@ -1169,7 +1175,7 @@ void timeset_init(gui_config_t *cfg) {
 		lv_obj_set_size(pill, LV_SIZE_CONTENT, 52);
 		lv_obj_set_flex_grow(pill, 1);
 		lv_obj_set_style_pad_hor(pill, 14, 0);
-		lv_obj_set_style_radius(pill, LV_RADIUS_CIRCLE, 0);
+		theme_add_corner(pill, LV_RADIUS_CIRCLE);
 		lv_obj_set_style_shadow_width(pill, 0, 0);
 		lv_obj_set_style_border_width(pill, 0, 0);
 		lv_obj_add_event_cb(pill, dst_pick_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
@@ -1187,8 +1193,7 @@ void timeset_init(gui_config_t *cfg) {
 	lv_obj_t *h24_card = lv_obj_create(content);
 	lv_obj_set_size(h24_card, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_add_style(h24_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(h24_card, 12, 0);
-	lv_obj_set_style_border_width(h24_card, 0, 0);
+	theme_add_row(h24_card, 8);
 	lv_obj_set_style_shadow_width(h24_card, 0, 0);
 	lv_obj_set_style_pad_hor(h24_card, 20, 0);
 	lv_obj_set_style_pad_ver(h24_card, 16, 0);
@@ -1211,15 +1216,14 @@ void timeset_init(gui_config_t *cfg) {
 	lv_obj_set_size(confirm, 230, 64);
 	lv_obj_add_style(confirm, &theme_style_card, 0);
 	lv_obj_add_style(confirm, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_bg_color(confirm, theme()->accent, 0);
-	lv_obj_set_style_radius(confirm, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	theme_button_set(confirm, true);
+	theme_add_corner(confirm, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(confirm, 0, 0);
 	lv_obj_add_event_cb(confirm, confirm_cb, LV_EVENT_CLICKED, NULL);
 
 	lv_obj_t *confirm_label = lv_label_create(confirm);
 	lv_label_set_text(confirm_label, tr("confirm"));
 	lv_obj_set_style_text_font(confirm_label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(confirm_label, lv_color_white(), 0);
 	lv_obj_center(confirm_label);
 
 	build_timezone_panel(cfg);

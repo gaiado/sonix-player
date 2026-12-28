@@ -60,7 +60,7 @@ static void refresh(void) {
 	if (st.error[0]) {
 		lv_label_set_text(format_label, "");
 		lv_label_set_text(status_label, st.error);
-		lv_obj_set_style_text_color(status_label, lv_color_make(224, 27, 36), 0);
+		lv_obj_set_style_text_color(status_label, theme_negative(), 0);
 		return;
 	}
 

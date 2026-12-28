@@ -184,6 +184,7 @@ This is everything Sonix Player can do today, on both the **R1** and the **R3 Pr
 
 ## Screen and appearance
 
+- **Two design systems** - GNOME's Adwaita or KDE Plasma's Breeze, each with its own dark and light colours and accent shades. Breeze also brings KDE's icons, framed buttons, switches and sliders, lists that run from edge to edge, and a header bar on every page. With it, a row you touch fades into the accent with a thin accent frame, and fades back when you let go.
 - **Dark and light theme**, accent colours, and a **dynamic tint** that colours the whole interface with the accent.
 - **Text size** normal or large, **rounded corners**, battery percentage, and clock on the left, in the centre, on the right or hidden.
 - **Brightness** down to 1%, **screen-off time**, **double tap to wake**, and **rotate the screen** by 180°.

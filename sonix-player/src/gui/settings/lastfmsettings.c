@@ -229,7 +229,7 @@ static lv_obj_t *make_button(lv_obj_t *parent, const char *label, lv_event_cb_t 
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 56);
 	lv_obj_set_style_pad_hor(btn, 24, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, NULL);
@@ -258,12 +258,7 @@ static void build_page(gui_config_t *cfg) {
 		lv_obj_set_height(values[i], lv_font_get_line_height(&font_ui_24));
 	}
 
-	note_label = lv_label_create(container);
-	lv_label_set_long_mode(note_label, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note_label, lv_pct(100));
-	lv_obj_add_style(note_label, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note_label, &font_ui_22, 0);
-	lv_label_set_text(note_label, tr("lastfm_note"));
+	note_label = settingsrow_note(container, "lastfm_note");
 
 	lv_obj_add_event_cb(page_screen, loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	switcher_attach_back_gesture(page_screen);

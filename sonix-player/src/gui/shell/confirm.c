@@ -18,14 +18,10 @@ static lv_obj_t *card;
 static lv_obj_t *title_label;
 static lv_obj_t *message_label;
 static lv_obj_t *ok_label;
-static lv_obj_t *ok_btn;
-static lv_obj_t *cancel_label;
 static lv_obj_t *cancel_btn;
 
 static void (*pending_action)(void *user);
 static void *pending_user;
-
-static void refresh_theme(void);
 
 void confirm_close(void) {
 	if (veil) {
@@ -71,22 +67,16 @@ static lv_obj_t *make_button(lv_obj_t *parent, const char *text, bool accent, lv
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_height(btn, BUTTON_H);
 	lv_obj_set_flex_grow(btn, 1);
-	lv_obj_set_style_radius(btn, 12, 0);
+	theme_add_corner(btn, 12);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, NULL);
 
-	if (accent) {
-		lv_obj_set_style_bg_color(btn, theme()->accent, 0);
-		lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
-	} else {
-		lv_obj_add_style(btn, &theme_style_switch, 0); // the quiet neutral fill
-	}
+	theme_button_set(btn, accent);
 
 	lv_obj_t *label = lv_label_create(btn);
 	lv_label_set_text(label, tr(text));
 	lv_obj_set_style_text_font(label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(label, accent ? lv_color_white() : theme()->text_primary, 0);
 	lv_obj_center(label);
 
 	if (label_out) {
@@ -117,7 +107,7 @@ void confirm_init(gui_config_t *cfg) {
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_center(card);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 18, 0);
+	theme_add_popup(card, 18);
 	lv_obj_set_style_border_width(card, 0, 0);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 22, 0);
@@ -151,22 +141,8 @@ void confirm_init(gui_config_t *cfg) {
 	lv_obj_set_flex_flow(buttons, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(buttons, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
-	cancel_btn = make_button(buttons, "cancel", false, cancel_cb, &cancel_label);
-	ok_btn = make_button(buttons, "ok", true, ok_cb, &ok_label);
-
-	theme_register_refresh(refresh_theme);
-}
-
-// The card is built once, under whichever theme was active at startup, and the
-// accent fill and the cancel label carry local colours. A local style wins over
-// the shared one, so they have to be repainted by hand on every theme change.
-static void refresh_theme(void) {
-	if (ok_btn) {
-		lv_obj_set_style_bg_color(ok_btn, theme()->accent, 0);
-	}
-	if (cancel_label) {
-		lv_obj_set_style_text_color(cancel_label, theme()->text_primary, 0);
-	}
+	cancel_btn = make_button(buttons, "cancel", false, cancel_cb, NULL);
+	make_button(buttons, "ok", true, ok_cb, &ok_label);
 }
 
 void confirm_show(const char *title, const char *message, const char *ok_text, void (*on_ok)(void *user),
@@ -186,9 +162,6 @@ void confirm_show(const char *title, const char *message, const char *ok_text, v
 		lv_obj_set_hidden(message_label, true);
 	}
 	lv_label_set_text(ok_label, tr(ok_text && ok_text[0] ? ok_text : "ok"));
-	// Repaint on the way up too, in case the theme changed while the dialog was
-	// hidden.
-	refresh_theme();
 
 	if (cancel_btn) {
 		lv_obj_set_hidden(cancel_btn, false);

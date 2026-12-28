@@ -95,9 +95,6 @@ static void factory_clicked_cb(lv_event_t *e) {
 // microSD card
 // ---------------------------------------------------------------------------
 
-// The Adwaita red, from the same palette as the rest of the interface.
-#define BAR_RED lv_color_make(224, 27, 36)
-
 // Below this share of free space the bar turns red.
 #define SD_LOW_PERCENT 10
 
@@ -136,7 +133,7 @@ static void sd_refresh(void) {
 	// lose exactly the borderline cases, and on a two-terabyte card free * 100
 	// still fits comfortably in 64 bits.
 	bool low = usage.free * 100 <= usage.total * SD_LOW_PERCENT;
-	lv_obj_set_style_bg_color(sd_bar, low ? BAR_RED : theme()->accent, LV_PART_INDICATOR);
+	lv_obj_set_style_bg_color(sd_bar, low ? theme_negative() : theme()->accent, LV_PART_INDICATOR);
 }
 
 // ---------------------------------------------------------------------------
@@ -240,8 +237,7 @@ static void build_sysinfo_page(gui_config_t *cfg) {
 	lv_obj_set_width(sd_card, lv_pct(100));
 	lv_obj_set_height(sd_card, 116);
 	lv_obj_add_style(sd_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(sd_card, 12, 0);
-	lv_obj_set_style_border_width(sd_card, 0, 0);
+	theme_add_row(sd_card, 8);
 	lv_obj_set_style_shadow_width(sd_card, 0, 0);
 	lv_obj_set_style_pad_hor(sd_card, 20, 0);
 	lv_obj_set_style_pad_ver(sd_card, 16, 0);

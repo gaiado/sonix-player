@@ -85,7 +85,7 @@ static void build(void) {
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_center(card);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 18, 0);
+	theme_add_popup(card, 18);
 	lv_obj_set_style_border_width(card, 0, 0);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 22, 0);
@@ -154,7 +154,7 @@ static void build(void) {
 		lv_obj_t *btn = lv_btn_create(column);
 		lv_obj_set_width(btn, lv_pct(100));
 		lv_obj_set_height(btn, BUTTON_H);
-		lv_obj_set_style_radius(btn, 12, 0);
+		theme_add_corner(btn, 12);
 		lv_obj_set_style_border_width(btn, 0, 0);
 		lv_obj_set_style_shadow_width(btn, 0, 0);
 		lv_obj_add_event_cb(btn, button_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
@@ -171,18 +171,9 @@ static void build(void) {
 // Button `i` with the text of `key`, the accent fill or the neutral one.
 static void set_button(int i, const char *key, bool accent, action_fn action) {
 	lv_obj_t *btn = buttons[i];
-	lv_obj_remove_style(btn, &theme_style_switch, 0);
-	lv_obj_remove_local_style_prop(btn, LV_STYLE_BG_COLOR, 0);
-	lv_obj_remove_local_style_prop(btn, LV_STYLE_BG_OPA, 0);
-	if (accent) {
-		lv_obj_set_style_bg_color(btn, theme()->accent, 0);
-		lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
-	} else {
-		lv_obj_add_style(btn, &theme_style_switch, 0);
-	}
+	theme_button_set(btn, accent);
 
 	lv_label_set_text(button_labels[i], tr(key));
-	lv_obj_set_style_text_color(button_labels[i], accent ? lv_color_white() : theme()->text_primary, 0);
 	button_actions[i] = action;
 	lv_obj_set_hidden(btn, false);
 }

@@ -943,10 +943,9 @@ static void build_rows(int width) {
 		lv_obj_set_x(row->button, 0);
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row->button, 12, 0);
-		lv_obj_set_style_border_width(row->button, 0, 0);
+		theme_add_row(row->button, ROW_GAP);
 		lv_obj_set_style_shadow_width(row->button, 0, 0);
-		lv_obj_set_style_pad_hor(row->button, 16, 0);
+		lv_obj_add_style(row->button, &theme_style_row_inset, 0);
 		lv_obj_set_style_pad_ver(row->button, 0, 0);
 		lv_obj_set_style_pad_column(row->button, 8, 0);
 		lv_obj_set_scrollable(row->button, false);
@@ -2279,7 +2278,7 @@ static void dl_build(gui_config_t *cfg) {
 	lv_obj_t *card = lv_obj_create(dl_veil);
 	lv_obj_set_size(card, cfg->screen_width - 2 * cfg->padding, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 16, 0);
+	theme_add_popup(card, 16);
 	lv_obj_set_style_border_width(card, 0, 0);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
@@ -2315,7 +2314,7 @@ static void dl_build(gui_config_t *cfg) {
 
 	lv_obj_t *cancel = lv_btn_create(card);
 	lv_obj_set_size(cancel, lv_pct(100), 56);
-	lv_obj_set_style_radius(cancel, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(cancel, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(cancel, 0, 0);
 	lv_obj_set_style_border_width(cancel, 0, 0);
 	lv_obj_set_style_bg_color(cancel, theme()->surface_pressed, 0);
@@ -2486,8 +2485,7 @@ static void paint_pill(lv_obj_t *btn, bool on) {
 	if (!btn) {
 		return;
 	}
-	lv_obj_set_style_bg_color(btn, on ? theme()->accent : theme()->surface_pressed, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(btn, 0), on ? lv_color_white() : theme()->text_primary, 0);
+	theme_button_set(btn, on);
 	lv_obj_set_style_opa(btn, lv_obj_has_state(btn, LV_STATE_DISABLED) ? LV_OPA_40 : LV_OPA_COVER, 0);
 }
 
@@ -2520,8 +2518,7 @@ static void refresh_corner_buttons(void) {
 	}
 }
 
-// The tab colours are set by hand, so a theme change does not touch them on
-// its own: without this repaint the lit tab keeps the previous accent.
+// The colours set by hand, again after a theme or accent change.
 static void refresh_pills(void) {
 	refresh_section_tabs();
 	for (int k = 0; k < LISTEN_ROWS; k++) {
@@ -2548,7 +2545,7 @@ static void build_offline_banner(lv_obj_t *column, gui_config_t *cfg) {
 	lv_obj_set_height(offline_banner, LV_SIZE_CONTENT);
 	lv_obj_set_style_margin_left(offline_banner, cfg->padding, 0);
 	lv_obj_add_style(offline_banner, &theme_style_card, 0);
-	lv_obj_set_style_radius(offline_banner, 12, 0);
+	theme_add_corner(offline_banner, 12);
 	lv_obj_set_style_border_width(offline_banner, 0, 0);
 	lv_obj_set_style_shadow_width(offline_banner, 0, 0);
 	lv_obj_set_style_pad_all(offline_banner, 12, 0);
@@ -2852,8 +2849,7 @@ static void build_listen_row(listen_row_t *row, lv_obj_t *parent) {
 	lv_obj_set_size(row->button, lv_pct(100), LISTEN_ROW_HEIGHT);
 	lv_obj_add_style(row->button, &theme_style_card, 0);
 	lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row->button, 12, 0);
-	lv_obj_set_style_border_width(row->button, 0, 0);
+	theme_add_row(row->button, ROW_GAP);
 	lv_obj_set_style_shadow_width(row->button, 0, 0);
 	lv_obj_set_style_pad_hor(row->button, 14, 0);
 	lv_obj_set_style_pad_column(row->button, 12, 0);
@@ -2972,7 +2968,7 @@ static void build_card_empty(lv_obj_t *parent) {
 	lv_obj_t *tree = lv_obj_create(card_empty);
 	lv_obj_set_size(tree, lv_pct(100), LV_SIZE_CONTENT);
 	lv_obj_add_style(tree, &theme_style_card, 0);
-	lv_obj_set_style_radius(tree, 12, 0);
+	theme_add_corner(tree, 12);
 	lv_obj_set_style_border_width(tree, 0, 0);
 	lv_obj_set_style_shadow_width(tree, 0, 0);
 	lv_obj_set_style_pad_all(tree, 14, 0);
@@ -3043,7 +3039,9 @@ static void build_page(gui_config_t *cfg) {
 	lv_obj_set_style_bg_opa(column, 0, 0);
 	lv_obj_set_style_border_width(column, 0, 0);
 	lv_obj_set_style_radius(column, 0, 0);
-	lv_obj_set_style_pad_all(column, 0, 0);
+	lv_obj_set_style_pad_hor(column, 0, 0);
+	lv_obj_set_style_pad_bottom(column, 0, 0);
+	lv_obj_add_style(column, &theme_style_page_inset, 0);
 	lv_obj_set_style_pad_gap(column, 12, 0);
 	lv_obj_set_scrollable(column, false);
 	lv_obj_set_flex_flow(column, LV_FLEX_FLOW_COLUMN);
@@ -3211,8 +3209,9 @@ static void build_search_page(gui_config_t *cfg) {
 	lv_obj_set_size(search_field, cfg->screen_width - 2 * cfg->padding, 62);
 	lv_obj_set_scrollbar_mode(search_field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(search_field, LV_ALIGN_TOP_LEFT, cfg->padding, top);
+	lv_obj_add_style(search_field, &theme_style_under_header, 0);
 	lv_obj_add_style(search_field, &theme_style_card, 0);
-	lv_obj_set_style_radius(search_field, 12, 0);
+	theme_add_field(search_field, true);
 	lv_obj_set_style_border_width(search_field, 0, 0);
 	lv_obj_set_style_shadow_width(search_field, 0, 0);
 	lv_obj_set_style_pad_all(search_field, 14, 0);
@@ -3225,6 +3224,7 @@ static void build_search_page(gui_config_t *cfg) {
 	search_clear_btn = lv_btn_create(search_screen);
 	lv_obj_set_size(search_clear_btn, 56, 56);
 	lv_obj_align(search_clear_btn, LV_ALIGN_TOP_RIGHT, -cfg->padding - 4, top + (62 - 56) / 2);
+	lv_obj_add_style(search_clear_btn, &theme_style_under_header, 0);
 	lv_obj_set_style_bg_opa(search_clear_btn, LV_OPA_TRANSP, 0);
 	lv_obj_set_style_shadow_width(search_clear_btn, 0, 0);
 	lv_obj_set_style_border_width(search_clear_btn, 0, 0);
@@ -3614,7 +3614,7 @@ static lv_obj_t *make_skip_choice(lv_obj_t *parent, const char *text, int second
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 64);
 	lv_obj_set_style_pad_hor(btn, 22, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)(intptr_t)seconds);
@@ -3633,8 +3633,7 @@ static lv_obj_t *make_skip_card(lv_obj_t *parent, const char *title) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_gap(card, 18, 0);
@@ -3688,7 +3687,6 @@ static void build_controls_page(gui_config_t *cfg) {
 	skip_forward_choice[2] = make_skip_choice(forward_row, "+60", PODCAST_SKIP_HUGE, pick_skip_forward_cb);
 
 	refresh_skip_buttons();
-	theme_register_refresh(refresh_skip_buttons);
 	lv_obj_add_event_cb(controls_screen, settings_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	switcher_attach_back_gesture(controls_screen);
 }

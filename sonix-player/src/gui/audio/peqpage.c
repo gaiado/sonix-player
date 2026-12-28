@@ -181,8 +181,7 @@ static void build_graph(lv_obj_t *parent) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, 236);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 14, 0);
 	lv_obj_set_scrollable(card, false);
@@ -260,8 +259,7 @@ static void paint_pill(lv_obj_t *btn, bool on) {
 	if (!btn) {
 		return;
 	}
-	lv_obj_set_style_bg_color(btn, on ? theme()->accent : theme()->surface_pressed, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(btn, 0), on ? lv_color_white() : theme()->text_primary, 0);
+	theme_button_set(btn, on);
 }
 
 static void band_page_refresh(void) {
@@ -573,7 +571,7 @@ static lv_obj_t *entry_key(lv_obj_t *parent, const char *text, const lv_image_ds
 	lv_obj_set_size(btn, lv_pct(width_pct), lv_pct(18));
 	lv_obj_add_style(btn, &theme_style_card, 0);
 	lv_obj_add_style(btn, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(btn, 14, 0);
+	theme_add_corner(btn, 14);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)user);
@@ -629,7 +627,7 @@ static void build_entry_layer(gui_config_t *cfg) {
 	lv_obj_set_size(field, cfg->screen_width - 2 * cfg->padding, 84);
 	lv_obj_align(field, LV_ALIGN_TOP_LEFT, cfg->padding, top + 66);
 	lv_obj_add_style(field, &theme_style_card, 0);
-	lv_obj_set_style_radius(field, 12, 0);
+	theme_add_field(field, true);
 	lv_obj_set_style_border_width(field, 0, 0);
 	lv_obj_set_style_shadow_width(field, 0, 0);
 	lv_obj_set_scrollable(field, false);
@@ -661,15 +659,15 @@ static void build_entry_layer(gui_config_t *cfg) {
 
 	entry_sign_btn = entry_key(pad, "+/-", NULL, entry_key_cb, '-', 31);
 	entry_ok_btn = entry_key(pad, tr("ok"), NULL, entry_accept_cb, 0, 100);
-	lv_obj_add_style(entry_ok_btn, &theme_style_accent_bg, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(entry_ok_btn, 0), lv_color_white(), 0);
+	theme_button_set(entry_ok_btn, true);
+	lv_obj_add_style(lv_obj_get_child(entry_ok_btn, 0), &theme_style_accent_ink, 0);
 }
 
 // The number over a slider becomes the way into the keypad: set on a rounded
 // box of the pressed-card colour, with a margin round it a finger can find.
 static void entry_attach(lv_obj_t *value_label, entry_kind_t kind) {
 	lv_obj_add_style(value_label, &theme_style_card_pressed, 0);
-	lv_obj_set_style_radius(value_label, 10, 0);
+	theme_add_corner(value_label, 10);
 	lv_obj_set_style_pad_hor(value_label, 12, 0);
 	lv_obj_set_style_pad_ver(value_label, 4, 0);
 	lv_obj_set_clickable(value_label, true);
@@ -681,7 +679,7 @@ static lv_obj_t *make_pill(lv_obj_t *parent, const char *text, int value) {
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 52);
 	lv_obj_set_style_pad_hor(btn, 20, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, type_cb, LV_EVENT_CLICKED, (void *)(intptr_t)value);
@@ -754,8 +752,7 @@ static void build_band_page(gui_config_t *cfg) {
 	lv_obj_set_width(shape_card, lv_pct(100));
 	lv_obj_set_height(shape_card, LV_SIZE_CONTENT);
 	lv_obj_add_style(shape_card, &theme_style_card, 0);
-	lv_obj_set_style_radius(shape_card, 12, 0);
-	lv_obj_set_style_border_width(shape_card, 0, 0);
+	theme_add_row(shape_card, 8);
 	lv_obj_set_style_shadow_width(shape_card, 0, 0);
 	lv_obj_set_style_pad_all(shape_card, 18, 0);
 	lv_obj_set_style_pad_row(shape_card, 14, 0);

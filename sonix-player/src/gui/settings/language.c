@@ -18,9 +18,6 @@
 
 lv_obj_t *language_screen;
 
-// The same green the settings rows use to mark a page whose feature is on.
-#define CHECK_GREEN lv_color_make(46, 194, 126)
-
 // One entry, drawn twice: once in the settings page and once in the first-boot
 // panel. Both lists exist from startup, so both have to be repainted when the
 // choice changes.
@@ -133,8 +130,7 @@ static lv_obj_t *make_row(lv_obj_t *parent, const char *name, int index) {
 
 	lv_obj_t *mark = lv_image_create(row);
 	lv_image_set_src(mark, &icon_check);
-	lv_obj_set_style_image_recolor(mark, CHECK_GREEN, 0);
-	lv_obj_set_style_image_recolor_opa(mark, LV_OPA_COVER, 0);
+	lv_obj_add_style(mark, &theme_style_marked, 0);
 	lv_obj_align(mark, LV_ALIGN_RIGHT_MID, 0, 0);
 	lv_obj_set_hidden(mark, true);
 	return mark;
@@ -217,8 +213,8 @@ static void build_panel(gui_config_t *cfg) {
 
 	lv_obj_t *confirm = lv_btn_create(panel);
 	lv_obj_set_size(confirm, 228, 64);
-	lv_obj_set_style_radius(confirm, LV_RADIUS_CIRCLE, 0);
-	lv_obj_set_style_bg_color(confirm, theme()->accent, 0);
+	theme_add_corner(confirm, LV_RADIUS_CIRCLE);
+	theme_button_set(confirm, true);
 	lv_obj_set_style_shadow_width(confirm, 0, 0);
 	lv_obj_set_style_border_width(confirm, 0, 0);
 	lv_obj_add_event_cb(confirm, confirm_cb, LV_EVENT_CLICKED, NULL);
@@ -226,7 +222,6 @@ static void build_panel(gui_config_t *cfg) {
 	lv_obj_t *confirm_label = lv_label_create(confirm);
 	lv_label_set_text(confirm_label, tr("confirm"));
 	lv_obj_set_style_text_font(confirm_label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(confirm_label, lv_color_white(), 0);
 	lv_obj_center(confirm_label);
 }
 

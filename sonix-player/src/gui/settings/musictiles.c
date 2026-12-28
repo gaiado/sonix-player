@@ -30,7 +30,6 @@ lv_obj_t *musictiles_screen;
 #define ROW_HEIGHT 72
 #define ROW_GAP 8
 #define ROW_PITCH (ROW_HEIGHT + ROW_GAP)
-#define ROW_RADIUS 12
 #define ROW_PAD 20
 #define ICON_BOX 56
 // The tiles' own pictures are 112 px: shown at half that.
@@ -288,8 +287,8 @@ static lv_obj_t *make_heading(lv_obj_t *parent, const char *tag, int y) {
 	lv_obj_t *label = lv_label_create(parent);
 	lv_label_set_text(label, tr(tag));
 	lv_obj_add_style(label, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(label, &font_ui_22, 0);
 	lv_obj_set_pos(label, 4, y + 10);
+	lv_obj_add_style(label, &theme_style_canvas_heading, 0);
 	return label;
 }
 
@@ -298,8 +297,7 @@ static void make_row(entry_t *entry, int width) {
 	lv_obj_set_size(row, width, ROW_HEIGHT);
 	lv_obj_set_x(row, 0);
 	lv_obj_add_style(row, &theme_style_card, 0);
-	lv_obj_set_style_radius(row, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, ROW_GAP);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, ROW_PAD, 0);
 	lv_obj_set_style_pad_ver(row, 0, 0);
@@ -378,6 +376,7 @@ void musictiles_init(gui_config_t *cfg) {
 	lv_obj_add_style(in_use_count, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(in_use_count, &font_ui_22, 0);
 	lv_obj_align(in_use_count, LV_ALIGN_TOP_RIGHT, -4, 10);
+	lv_obj_add_style(in_use_count, &theme_style_canvas_heading, 0);
 
 	for (int i = 0; i < MUSIC_TILE_COUNT; i++) {
 		make_row(&entries[i], width);

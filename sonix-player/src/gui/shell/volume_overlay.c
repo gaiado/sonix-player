@@ -69,7 +69,6 @@ static void apply_theme(void) {
 	lv_obj_set_style_bg_color(overlay_slider, theme()->text_primary, LV_PART_MAIN);
 	lv_obj_set_style_bg_opa(overlay_slider, LV_OPA_20, LV_PART_MAIN);
 
-	lv_obj_set_style_bg_color(overlay_slider, theme()->accent, LV_PART_INDICATOR);
 	theme_apply_slider_knob(overlay_slider);
 }
 
@@ -200,7 +199,7 @@ void volume_overlay_init(gui_config_t *cfg) {
 	lv_obj_set_width(overlay_label, 42);
 	lv_obj_set_style_text_align(overlay_label, LV_TEXT_ALIGN_CENTER, 0);
 
-	// The scale: an Adwaita slider (slim trough, accent fill, white knob) that
+	// The scale: the same slider as on the pages (slim trough, round knob), which
 	// takes the finger directly.
 	overlay_slider = lv_slider_create(overlay);
 	lv_obj_set_height(overlay_slider, 10);
@@ -212,7 +211,6 @@ void volume_overlay_init(gui_config_t *cfg) {
 	lv_obj_set_style_bg_opa(overlay_slider, LV_OPA_COVER, LV_PART_INDICATOR);
 
 	lv_obj_set_style_radius(overlay_slider, LV_RADIUS_CIRCLE, LV_PART_KNOB);
-	lv_obj_set_style_bg_color(overlay_slider, lv_color_white(), LV_PART_KNOB);
 	lv_obj_set_style_bg_opa(overlay_slider, LV_OPA_COVER, LV_PART_KNOB);
 	lv_obj_set_style_pad_all(overlay_slider, 7, LV_PART_KNOB);
 	lv_obj_set_style_shadow_width(overlay_slider, 6, LV_PART_KNOB);

@@ -57,7 +57,6 @@
 #define ROW_HEIGHT 100
 #define LIST_ROW_GAP 8
 #define ROW_PITCH (ROW_HEIGHT + LIST_ROW_GAP)
-#define LIST_ROW_RADIUS 12 // Adwaita boxed-list corner radius
 #define LIST_ROW_PAD 14
 
 // The now-playing mark, the same one the library lists carry: a rounded
@@ -1506,8 +1505,6 @@ static void init_list_styles(void) {
 	// Row geometry. The colours live in the shared theme styles, so switching
 	// palette repaints the list without touching a single row.
 	lv_style_init(&style_list_btn);
-	lv_style_set_border_width(&style_list_btn, 0);
-	lv_style_set_radius(&style_list_btn, LIST_ROW_RADIUS);
 	lv_style_set_shadow_width(&style_list_btn, 0);
 	lv_style_set_pad_all(&style_list_btn, LIST_ROW_PAD);
 	lv_style_set_pad_column(&style_list_btn, 14);
@@ -1525,6 +1522,7 @@ static void build_rows(int width) {
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &style_list_btn, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
+		theme_add_row(row->button, LIST_ROW_GAP);
 		lv_obj_set_hidden(row->button, true);
 		lv_obj_set_event_bubble(row->button, true); // so a swipe can start on a row
 		lv_obj_add_event_cb(row->button, entry_clicked_cb, LV_EVENT_CLICKED, NULL);

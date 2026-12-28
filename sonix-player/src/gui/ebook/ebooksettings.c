@@ -166,7 +166,7 @@ void ebooksettings_init(gui_config_t *cfg) {
 	lv_obj_set_pos(preview_paper, cfg->padding, list_top);
 	lv_obj_set_style_bg_color(preview_paper, lv_color_hex(PAPER_COLOUR), 0);
 	lv_obj_set_style_bg_opa(preview_paper, LV_OPA_COVER, 0);
-	lv_obj_set_style_radius(preview_paper, 12, 0);
+	theme_add_corner(preview_paper, 12);
 	lv_obj_set_style_pad_all(preview_paper, 14, 0);
 	lv_obj_set_style_pad_row(preview_paper, 10, 0);
 	lv_obj_set_scrollable(preview_paper, false);

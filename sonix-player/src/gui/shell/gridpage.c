@@ -16,6 +16,7 @@
 #include "src/system/device/usb.h"
 
 #define GRID_GAP 14
+#define TILE_PAD 8
 #define TILE_RADIUS 12 // Adwaita card radius
 
 static void unavailable_cb(lv_event_t *e) {
@@ -45,6 +46,39 @@ static void action_cb(lv_event_t *e) {
 #define TILE_ICON_CHILD 0
 #define TILE_LABEL_CHILD 1
 
+// Whether a caption of the page needs a second line; see theme_add_tile_label().
+static void level_captions(lv_obj_t *grid) {
+	int count = (int)lv_obj_get_child_count(grid);
+	bool wraps = false;
+	for (int i = 0; i < count && !wraps; i++) {
+		lv_obj_t *tile = lv_obj_get_child(grid, i);
+		lv_obj_t *label = lv_obj_get_child(tile, TILE_LABEL_CHILD);
+		lv_point_t size;
+		lv_text_get_size(&size, lv_label_get_text(label), &font_ui_24, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+		wraps = size.x > lv_obj_get_style_width(tile, LV_PART_MAIN) - 2 * TILE_PAD;
+	}
+	for (int i = 0; i < count; i++) {
+		lv_obj_t *label = lv_obj_get_child(lv_obj_get_child(grid, i), TILE_LABEL_CHILD);
+		if (wraps) {
+			lv_obj_add_state(label, LV_STATE_USER_1);
+		} else {
+			lv_obj_remove_state(label, LV_STATE_USER_1);
+		}
+	}
+}
+
+// Every grid, so a change of text size can look at their captions again. They
+// are built once and never deleted.
+#define MAX_GRIDS 16
+static lv_obj_t *grids[MAX_GRIDS];
+static int grid_count;
+
+static void level_all_captions(void) {
+	for (int i = 0; i < grid_count; i++) {
+		level_captions(grids[i]);
+	}
+}
+
 void gridpage_set_tile(lv_obj_t *grid, int index, const lv_image_dsc_t *icon, const char *label) {
 	if (!grid || index < 0 || index >= (int)lv_obj_get_child_count(grid)) {
 		return;
@@ -58,6 +92,7 @@ void gridpage_set_tile(lv_obj_t *grid, int index, const lv_image_dsc_t *icon, co
 	}
 	if (label) {
 		lv_label_set_text(lv_obj_get_child(tile, TILE_LABEL_CHILD), tr(label));
+		level_captions(grid);
 	}
 }
 
@@ -66,9 +101,9 @@ static void add_tile(lv_obj_t *grid, const grid_entry_t *entry, int width, int h
 	lv_obj_set_size(tile, width, height);
 	lv_obj_add_style(tile, &theme_style_card, 0);
 	lv_obj_add_style(tile, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(tile, TILE_RADIUS, 0);
+	theme_add_corner(tile, TILE_RADIUS);
 	lv_obj_set_style_shadow_width(tile, 0, 0);
-	lv_obj_set_style_pad_all(tile, 8, 0);
+	lv_obj_set_style_pad_all(tile, TILE_PAD, 0);
 
 	// Presses bubble up to the grid so a swipe can start on a tile: the whole
 	// page has to be draggable, not just the gaps between the tiles.
@@ -90,7 +125,7 @@ static void add_tile(lv_obj_t *grid, const grid_entry_t *entry, int width, int h
 	lv_obj_t *label = lv_label_create(tile);
 	lv_label_set_text(label, tr(entry->label));
 	lv_obj_add_style(label, &theme_style_text, 0);
-	lv_obj_set_style_text_font(label, &font_ui_24_bold, 0);
+	theme_add_tile_label(label);
 	lv_obj_set_width(label, lv_pct(100));
 	lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
 
@@ -122,6 +157,7 @@ void gridpage_set_entries(lv_obj_t *grid, gui_config_t *cfg, const grid_entry_t 
 	for (int i = 0; i < count; i++) {
 		add_tile(grid, &entries[i], tile_w, tile_h);
 	}
+	level_captions(grid);
 }
 
 lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t *entries, int count, int columns,
@@ -148,6 +184,12 @@ lv_obj_t *gridpage_build(lv_obj_t *screen, gui_config_t *cfg, const grid_entry_t
 	lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
 
 	gridpage_set_entries(grid, cfg, entries, count, columns, rows, clear_corner_buttons);
+	if (grid_count == 0) {
+		fonts_register_change(level_all_captions);
+	}
+	if (grid_count < MAX_GRIDS) {
+		grids[grid_count++] = grid;
+	}
 
 	// The player can be pulled in from any tiled page.
 	player_sheet_attach_drag(grid, true);
@@ -256,16 +298,15 @@ lv_obj_t *gridpage_empty_panel(lv_obj_t *screen, gui_config_t *cfg, const lv_ima
 	lv_obj_t *button = lv_btn_create(panel);
 	lv_obj_set_size(button, 240, 68);
 	lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_bg_color(button, theme()->accent, 0);
+	theme_button_set(button, true);
 	lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
-	lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(button, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(button, 0, 0);
 	lv_obj_add_event_cb(button, scan_cb, LV_EVENT_CLICKED, NULL);
 
 	lv_obj_t *button_label = lv_label_create(button);
 	lv_label_set_text(button_label, tr("scan"));
 	lv_obj_set_style_text_font(button_label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(button_label, lv_color_white(), 0);
 	lv_obj_center(button_label);
 
 	empty_panel_t *state = calloc(1, sizeof(*state));
@@ -345,8 +386,6 @@ void gridpage_show_empty(lv_obj_t *grid, lv_obj_t *panel, bool empty) {
 			empty_panel_say(panel, state->icon, state->text, true);
 		}
 		if (empty) {
-			// The accent may have changed since the panel was built.
-			lv_obj_set_style_bg_color(lv_obj_get_child(panel, 2), theme()->accent, 0);
 			lv_obj_set_hidden(panel, false);
 		} else {
 			lv_obj_set_hidden(panel, true);

@@ -37,7 +37,6 @@ lv_obj_t *radiosearch_screen;
 #define ROW_HEIGHT 100
 #define ROW_GAP 8
 #define ROW_PITCH (ROW_HEIGHT + ROW_GAP)
-#define ROW_RADIUS 12
 #define ROW_POOL 10
 
 #define POLL_MS 300
@@ -980,8 +979,7 @@ static void build_list_page(gui_config_t *cfg) {
 		lv_obj_set_x(row->button, 0);
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row->button, ROW_RADIUS, 0);
-		lv_obj_set_style_border_width(row->button, 0, 0);
+		theme_add_row(row->button, ROW_GAP);
 		lv_obj_set_style_shadow_width(row->button, 0, 0);
 		lv_obj_set_style_pad_hor(row->button, ROW_PAD_HOR, 0);
 		lv_obj_set_style_pad_ver(row->button, 10, 0);
@@ -1351,8 +1349,9 @@ static void build_search_page(gui_config_t *cfg) {
 	lv_obj_set_size(search_field, cfg->screen_width - 2 * cfg->padding, 62);
 	lv_obj_set_scrollbar_mode(search_field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(search_field, LV_ALIGN_TOP_LEFT, cfg->padding, top);
+	lv_obj_add_style(search_field, &theme_style_under_header, 0);
 	lv_obj_add_style(search_field, &theme_style_card, 0);
-	lv_obj_set_style_radius(search_field, 12, 0);
+	theme_add_field(search_field, true);
 	lv_obj_set_style_border_width(search_field, 0, 0);
 	lv_obj_set_style_shadow_width(search_field, 0, 0);
 	lv_obj_set_style_pad_all(search_field, 14, 0);
@@ -1410,7 +1409,7 @@ void radiopage_init(gui_config_t *cfg) {
 	lv_obj_add_style(hub_wifi_warning, &theme_style_text, 0);
 	lv_obj_set_style_text_font(hub_wifi_warning, &font_ui_22, 0);
 	lv_obj_set_style_text_align(hub_wifi_warning, LV_TEXT_ALIGN_CENTER, 0);
-	lv_obj_set_style_pad_hor(hub_wifi_warning, 4, 0);
+	lv_obj_add_style(hub_wifi_warning, &theme_style_note, 0);
 	lv_obj_set_style_margin_top(hub_wifi_warning, 14, 0);
 	hide(hub_wifi_warning);
 

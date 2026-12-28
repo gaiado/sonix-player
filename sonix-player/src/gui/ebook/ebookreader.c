@@ -1416,7 +1416,7 @@ static void chapter_button(lv_obj_t *parent, const char *tag, int step) {
 	lv_obj_set_user_data(btn, (void *)(uintptr_t)NOT_A_BLOCK);
 	lv_obj_set_style_bg_color(btn, ink_colour(), 0);
 	lv_obj_set_style_bg_opa(btn, LV_OPA_10, 0);
-	lv_obj_set_style_radius(btn, 12, 0);
+	theme_add_corner(btn, 12);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_margin_ver(btn, 10, 0);
@@ -2072,7 +2072,7 @@ static void chapter_entry(const char *title, uint32_t spine, uint8_t depth) {
 	lv_obj_set_height(row, LV_SIZE_CONTENT);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, 12, 0);
+	theme_add_corner(row, 12);
 	lv_obj_set_style_border_width(row, 0, 0);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, 20, 0);
@@ -2261,7 +2261,7 @@ static void option_cb(lv_event_t *e) {
 static void stepper_button(lv_obj_t *parent, const char *glyph, int which, bool up) {
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, 56, 56);
-	lv_obj_add_style(btn, &theme_style_accent_bg, 0);
+	theme_button_set(btn, true);
 	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
@@ -2270,7 +2270,6 @@ static void stepper_button(lv_obj_t *parent, const char *glyph, int which, bool 
 
 	lv_obj_t *label = lv_label_create(btn);
 	lv_label_set_text(label, glyph);
-	lv_obj_set_style_text_color(label, lv_color_white(), 0);
 	lv_obj_set_style_text_font(label, &font_ui_24, 0);
 	lv_obj_center(label);
 }
@@ -2402,7 +2401,7 @@ static void turn_row(lv_obj_t *parent, int index, const lv_image_dsc_t *icon, co
 	lv_obj_set_height(row, 76);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
 	lv_obj_set_style_bg_color(row, theme()->accent, 0);
-	lv_obj_set_style_radius(row, 12, 0);
+	theme_add_corner(row, 12);
 	lv_obj_set_style_border_width(row, 0, 0);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, 16, 0);
@@ -2462,7 +2461,7 @@ static void bar_button(lv_obj_t *parent, const lv_image_dsc_t *icon, const char 
 	lv_obj_set_flex_grow(btn, 1);
 	lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, 0);
 	lv_obj_add_style(btn, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(btn, 14, 0);
+	theme_add_corner(btn, 14);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_pad_ver(btn, 14, 0);
@@ -2501,7 +2500,7 @@ static void build_menu(gui_config_t *cfg) {
 	lv_obj_add_style(menu_bar, &theme_style_panel, 0);
 	lv_obj_set_size(menu_bar, cfg->screen_width - 2 * MENU_INSET, LV_SIZE_CONTENT);
 	lv_obj_align(menu_bar, LV_ALIGN_BOTTOM_MID, 0, -MENU_INSET);
-	lv_obj_set_style_radius(menu_bar, 18, 0);
+	theme_add_corner(menu_bar, 18);
 	lv_obj_set_style_border_width(menu_bar, 0, 0);
 	lv_obj_set_style_shadow_width(menu_bar, 0, 0);
 	lv_obj_set_style_pad_all(menu_bar, 10, 0);
@@ -2528,7 +2527,7 @@ static void build_menu(gui_config_t *cfg) {
 	// not there.
 	lv_obj_add_style(close_row, &theme_style_screen, 0);
 	lv_obj_add_style(close_row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(close_row, 12, 0);
+	theme_add_corner(close_row, 12);
 	lv_obj_set_style_border_width(close_row, 0, 0);
 	lv_obj_set_style_shadow_width(close_row, 0, 0);
 	lv_obj_add_event_cb(close_row, close_book_cb, LV_EVENT_CLICKED, NULL);
@@ -2549,7 +2548,7 @@ static void build_menu(gui_config_t *cfg) {
 	lv_obj_add_style(menu_card, &theme_style_screen, 0);
 	lv_obj_set_size(menu_card, cfg->screen_width - 2 * MENU_INSET, cfg->screen_height * 3 / 4);
 	lv_obj_center(menu_card);
-	lv_obj_set_style_radius(menu_card, 18, 0);
+	theme_add_popup(menu_card, 18);
 	lv_obj_set_style_border_width(menu_card, 0, 0);
 	lv_obj_set_style_shadow_width(menu_card, 0, 0);
 	lv_obj_set_style_pad_all(menu_card, 12, 0);

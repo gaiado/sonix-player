@@ -219,7 +219,6 @@ static lv_obj_t *make_viewport(lv_obj_t *screen, gui_config_t *cfg, lv_obj_t **b
 #define ROW_HEIGHT 100
 #define ROW_GAP 8
 #define ROW_PITCH (ROW_HEIGHT + ROW_GAP)
-#define ROW_RADIUS 12
 #define ROW_PAD 14
 #define THUMB_SIZE 72
 #define ROW_POOL 12
@@ -753,8 +752,7 @@ static void build_books_page(gui_config_t *cfg) {
 		lv_obj_set_x(row->button, 0);
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row->button, ROW_RADIUS, 0);
-		lv_obj_set_style_border_width(row->button, 0, 0);
+		theme_add_row(row->button, ROW_GAP);
 		lv_obj_set_style_shadow_width(row->button, 0, 0);
 		lv_obj_set_style_pad_all(row->button, ROW_PAD, 0);
 		lv_obj_set_style_pad_column(row->button, ROW_PAD, 0);
@@ -977,8 +975,7 @@ static void build_names_page(gui_config_t *cfg) {
 		lv_obj_set_size(row->button, width, NAME_ROW_HEIGHT);
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row->button, ROW_RADIUS, 0);
-		lv_obj_set_style_border_width(row->button, 0, 0);
+		theme_add_row(row->button, ROW_GAP);
 		lv_obj_set_style_shadow_width(row->button, 0, 0);
 		lv_obj_set_style_pad_hor(row->button, 20, 0);
 		lv_obj_set_style_pad_column(row->button, 12, 0);
@@ -1093,16 +1090,6 @@ static void build_section_page(gui_config_t *cfg) {
 // ---------------------------------------------------------------------------
 
 static void scan_row_cb(lv_event_t *e);
-// A dim line under a row, explaining what the row does not say by itself.
-static void option_note(lv_obj_t *parent, const char *text) {
-	lv_obj_t *note = lv_label_create(parent);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr(text));
-}
-
 static void paint_choice(lv_obj_t *btn, bool on);
 
 // ---------------------------------------------------------------------------
@@ -1140,8 +1127,7 @@ static void build_toggle_pills(lv_obj_t *parent, const char *title, lv_event_cb_
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, ROW_GAP);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_row(card, 18, 0);
@@ -1190,7 +1176,7 @@ static lv_obj_t *make_pill(lv_obj_t *parent, const char *text, int value, lv_eve
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 56);
 	lv_obj_set_style_pad_hor(btn, 18, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)(intptr_t)value);
@@ -1321,7 +1307,7 @@ static void build_settings_page(gui_config_t *cfg) {
 	settingsrow_action(container, "audiobook_scan_audiobooks_2", scan_row_cb, NULL);
 	// Said on the row itself: a scan that finds nothing because the books are
 	// somewhere else looks like a scan that is broken.
-	option_note(container, "audiobook_folder_note");
+	settingsrow_note(container, "audiobook_folder_note");
 
 	refresh_settings_page();
 	theme_register_refresh(refresh_settings_page);
@@ -1349,8 +1335,7 @@ static void paint_choice(lv_obj_t *btn, bool on) {
 	if (!btn) {
 		return;
 	}
-	lv_obj_set_style_bg_color(btn, on ? theme()->accent : theme()->surface_pressed, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(btn, 0), on ? lv_color_white() : theme()->text_primary, 0);
+	theme_button_set(btn, on);
 }
 
 static void refresh_control_buttons(void) {
@@ -1387,7 +1372,7 @@ static lv_obj_t *make_skip_choice(lv_obj_t *parent, const char *text, int second
 	// Three across the card instead of two, so tighter than the Appearance
 	// page's pair: enough that -60 does not fall off the right edge.
 	lv_obj_set_style_pad_hor(btn, 22, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)(intptr_t)seconds);
@@ -1407,8 +1392,7 @@ static lv_obj_t *make_control_card(lv_obj_t *parent, const char *title) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, ROW_GAP);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_gap(card, 18, 0);
@@ -1455,7 +1439,6 @@ static void build_controls_page(gui_config_t *cfg) {
 	forward_choice[2] = make_skip_choice(forward_row, "+60", AUDIOBOOK_SKIP_HUGE, pick_forward_cb);
 
 	refresh_control_buttons();
-	theme_register_refresh(refresh_control_buttons);
 	lv_obj_add_event_cb(audiobookcontrols_screen, controls_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 }
 
@@ -1544,21 +1527,23 @@ static void scan_row_cb(lv_event_t *e) {
 				 "scan", start_scan, NULL);
 }
 
-static lv_obj_t *scan_make_button(const char *text, lv_color_t colour, lv_event_cb_t cb, gui_config_t *cfg) {
+static lv_obj_t *scan_make_button(const char *text, bool accent, lv_event_cb_t cb, gui_config_t *cfg) {
 	lv_obj_t *button = lv_btn_create(audiobookscan_screen);
 	lv_obj_set_size(button, 240, 68);
 	lv_obj_align(button, LV_ALIGN_BOTTOM_MID, 0, -(cfg->padding * 2));
 	lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_bg_color(button, colour, 0);
-	lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
-	lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
+	if (accent) {
+		theme_button_set(button, true);
+	} else {
+		theme_button_set_cancel(button);
+	}
+	theme_add_corner(button, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(button, 0, 0);
 	lv_obj_add_event_cb(button, cb, LV_EVENT_CLICKED, NULL);
 
 	lv_obj_t *label = lv_label_create(button);
 	lv_label_set_text(label, tr(text));
 	lv_obj_set_style_text_font(label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(label, lv_color_white(), 0);
 	lv_obj_center(label);
 
 	return button;
@@ -1605,8 +1590,8 @@ static void build_scan_page(gui_config_t *cfg) {
 	lv_obj_add_style(scan_status_label, &theme_style_text, 0);
 	lv_obj_set_style_text_font(scan_status_label, &font_ui_26, 0);
 
-	scan_cancel_button = scan_make_button("cancel", lv_color_make(210, 66, 58), scan_cancel_cb, cfg);
-	scan_ok_button = scan_make_button("ok", theme()->accent, scan_ok_cb, cfg);
+	scan_cancel_button = scan_make_button("cancel", false, scan_cancel_cb, cfg);
+	scan_ok_button = scan_make_button("ok", true, scan_ok_cb, cfg);
 	lv_obj_set_hidden(scan_ok_button, true);
 
 	scan_poll_timer = lv_timer_create(scan_poll_cb, SCAN_POLL_MS, NULL);

@@ -82,6 +82,7 @@ static void update_repeat_button(void);
 // the shape of the track -- and a blue play button in the middle of it was the
 // one thing that still belonged to some other page.
 static lv_color_t chrome_accent(void);
+static void paint_play_glyph(void);
 static lv_obj_t *progress_slider;
 static lv_obj_t *elapsed_label; // start of the track, under the left end of the bar
 static lv_obj_t *remaining_label; // end of the track, under the right end
@@ -715,8 +716,7 @@ static void apply_playback_status(audio_status_t status) {
 	// it opens a fresh connection to the same one.
 	lv_image_set_src(play_btn_icon,
 					 live_mode ? (playing ? &icon_stop : &icon_play) : (playing ? &icon_pause : &icon_play));
-	lv_obj_set_style_image_recolor(play_btn_icon, chrome_accent(), 0);
-	lv_obj_set_style_image_recolor_opa(play_btn_icon, LV_OPA_COVER, 0);
+	paint_play_glyph();
 
 	// Keep polling either way, just less often when nothing is playing. The
 	// timer must never be paused here: a track change is briefly reported as
@@ -954,6 +954,38 @@ static void cover_show(bool have_cover) {
 	}
 }
 
+// The glyph of the play disc wears the accent; in Breeze the disc does.
+static void paint_play_glyph(void) {
+	if (!play_btn_icon) {
+		return;
+	}
+	if (!theme_paint_breeze_play(play_btn, play_btn_icon, chrome_accent(), chrome_over_cover || theme()->dark)) {
+		lv_obj_set_style_image_recolor(play_btn_icon, chrome_accent(), 0);
+		lv_obj_set_style_image_recolor_opa(play_btn_icon, LV_OPA_COVER, 0);
+	}
+}
+
+static void paint_progress(void) {
+	if (!progress_slider) {
+		return;
+	}
+	bool dark = chrome_over_cover || theme()->dark;
+	bool breeze = theme_paint_breeze_slider(progress_slider, chrome_accent(), dark);
+	// The rest of the track is a wash of white, which a light page with no
+	// sleeve would hide; Breeze takes the text colour there.
+	bool ink = breeze && !dark;
+	lv_obj_set_style_bg_color(progress_slider, ink ? theme()->text_primary : lv_color_white(), LV_PART_MAIN);
+	if (breeze) {
+		return;
+	}
+	lv_obj_set_style_bg_color(progress_slider, chrome_accent(), LV_PART_INDICATOR);
+	lv_obj_set_style_border_width(progress_slider, 0, LV_PART_INDICATOR);
+	lv_obj_set_style_bg_color(progress_slider, chrome_accent(), LV_PART_KNOB);
+	lv_obj_set_style_border_color(progress_slider, lv_color_white(), LV_PART_KNOB);
+	lv_obj_set_style_border_opa(progress_slider, LV_OPA_COVER, LV_PART_KNOB);
+	lv_obj_set_style_border_width(progress_slider, PROGRESS_KNOB_RING, LV_PART_KNOB);
+}
+
 static void set_over_cover(bool on) {
 	chrome_over_cover = on;
 
@@ -1003,10 +1035,8 @@ static void set_over_cover(bool on) {
 		lv_obj_set_style_bg_color(play_btn, white_disc ? lv_color_white() : theme()->surface_pressed, 0);
 		lv_obj_set_style_bg_opa(play_btn, LV_OPA_COVER, 0);
 	}
-	if (play_btn_icon) {
-		lv_obj_set_style_image_recolor(play_btn_icon, chrome_accent(), 0);
-		lv_obj_set_style_image_recolor_opa(play_btn_icon, LV_OPA_COVER, 0);
-	}
+	paint_play_glyph();
+	paint_progress();
 
 	// The floating chevron parks over the artwork's top-left corner.
 	back_btn_over_cover(on);
@@ -1121,19 +1151,13 @@ static void lyrics_repaint_lit(void);
 // The two glyphs that wear the accent, repainted whenever the accent of the
 // moment can have moved: the play/pause disc and the repeat/shuffle mode.
 static void paint_transport_tint(void) {
-	if (play_btn_icon) {
-		lv_obj_set_style_image_recolor(play_btn_icon, chrome_accent(), 0);
-		lv_obj_set_style_image_recolor_opa(play_btn_icon, LV_OPA_COVER, 0);
-	}
+	paint_play_glyph();
 	if (repeat_btn_icon) {
 		update_repeat_button();
 	}
 	update_speed_button();
 	// The progress bar, which Waveform hides under the shape of the track.
-	if (progress_slider) {
-		lv_obj_set_style_bg_color(progress_slider, chrome_accent(), LV_PART_INDICATOR);
-		lv_obj_set_style_bg_color(progress_slider, chrome_accent(), LV_PART_KNOB);
-	}
+	paint_progress();
 	lyrics_repaint_lit(); // the sung line wears it too
 }
 
@@ -3509,8 +3533,6 @@ static void player_refresh_theme(void) {
 	// The backdrop over a loaded cover is always the dark treatment -- same
 	// look in both themes; only the no-cover panel follows the theme.
 	cover_set_backdrop_light(false);
-	lv_obj_set_style_bg_color(progress_slider, chrome_accent(), LV_PART_INDICATOR);
-	lv_obj_set_style_bg_color(progress_slider, chrome_accent(), LV_PART_KNOB);
 	set_over_cover(chrome_over_cover); // repaints the play disc for the new palette
 	update_repeat_button();
 	update_speed_button();
@@ -5255,7 +5277,6 @@ void player_init(gui_config_t *cfg) {
 	lv_slider_set_range(progress_slider, 0, 1000);
 
 	lv_obj_set_style_radius(progress_slider, LV_RADIUS_CIRCLE, LV_PART_MAIN);
-	lv_obj_set_style_bg_color(progress_slider, lv_color_make(255, 255, 255), LV_PART_MAIN);
 	lv_obj_set_style_bg_opa(progress_slider, LV_OPA_30, LV_PART_MAIN);
 
 	lv_obj_set_style_radius(progress_slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
@@ -5263,9 +5284,7 @@ void player_init(gui_config_t *cfg) {
 
 	lv_obj_set_style_radius(progress_slider, LV_RADIUS_CIRCLE, LV_PART_KNOB);
 	lv_obj_set_style_bg_color(progress_slider, theme()->accent, LV_PART_KNOB);
-	lv_obj_set_style_border_color(progress_slider, lv_color_white(), LV_PART_KNOB);
-	lv_obj_set_style_border_opa(progress_slider, LV_OPA_COVER, LV_PART_KNOB);
-	lv_obj_set_style_border_width(progress_slider, PROGRESS_KNOB_RING, LV_PART_KNOB);
+	paint_progress();
 	lv_obj_set_style_pad_all(progress_slider, PROGRESS_KNOB_GROW, LV_PART_KNOB);
 	lv_obj_set_style_shadow_width(progress_slider, 8, LV_PART_KNOB);
 	lv_obj_set_style_shadow_opa(progress_slider, LV_OPA_40, LV_PART_KNOB);
@@ -5475,7 +5494,7 @@ void player_init(gui_config_t *cfg) {
 	lv_label_set_text(live_badge, tr("player_live"));
 	lv_obj_set_style_text_font(live_badge, &font_ui_18, 0);
 	lv_obj_set_style_text_color(live_badge, lv_color_white(), 0);
-	lv_obj_set_style_bg_color(live_badge, lv_color_make(224, 27, 36), 0); // Adwaita red
+	lv_obj_add_style(live_badge, &theme_style_negative_bg, 0);
 	lv_obj_set_style_bg_opa(live_badge, LV_OPA_COVER, 0);
 	lv_obj_set_style_radius(live_badge, 6, 0);
 	lv_obj_set_style_pad_hor(live_badge, 10, 0);

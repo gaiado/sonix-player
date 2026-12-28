@@ -418,7 +418,7 @@ static lv_obj_t *pill_button(lv_obj_t *parent, const char *text, lv_obj_t **labe
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, PILL_H);
 	lv_obj_set_style_min_width(btn, 104, 0);
 	lv_obj_set_style_pad_hor(btn, 24, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_t *label = lv_label_create(btn);
@@ -433,12 +433,14 @@ static lv_obj_t *pill_button(lv_obj_t *parent, const char *text, lv_obj_t **labe
 static void refresh_theme(void) {
 	const theme_palette_t *t = theme();
 	for (int i = 0; i < 2; i++) {
-		lv_obj_set_style_bg_color(round_btns[i], t->surface_pressed, 0);
+		theme_button_set(round_btns[i], false);
 		lv_obj_set_style_image_recolor(round_glyphs[i], t->text_primary, 0);
-		lv_obj_set_style_bg_color(pill_btns[i], t->surface_pressed, 0);
-		lv_obj_set_style_text_color(pill_labels[i], t->text_primary, 0);
+		theme_button_set(pill_btns[i], false);
 	}
-	lv_obj_set_style_bg_color(play_btn, t->accent, 0);
+	if (!theme_paint_breeze_play(play_btn, play_glyph, t->accent, t->dark)) {
+		lv_obj_set_style_bg_color(play_btn, t->accent, 0);
+		lv_obj_set_style_image_recolor(play_glyph, lv_color_white(), 0);
+	}
 	theme_apply_slider_knob(slider);
 	paint_dots();
 	lv_obj_invalidate(drawing);
@@ -495,7 +497,9 @@ void metronomepage_init(gui_config_t *cfg) {
 	lv_obj_set_size(page, (int32_t)cfg->screen_width - 2 * cfg->padding, (int32_t)cfg->screen_height - top - cfg->padding);
 	lv_obj_set_style_bg_opa(page, 0, 0);
 	lv_obj_set_style_border_width(page, 0, 0);
-	lv_obj_set_style_pad_all(page, 0, 0);
+	lv_obj_set_style_pad_hor(page, 0, 0);
+	lv_obj_set_style_pad_bottom(page, 0, 0);
+	lv_obj_add_style(page, &theme_style_page_inset, 0);
 	lv_obj_set_style_pad_row(page, 0, 0);
 	lv_obj_set_scrollable(page, false);
 	lv_obj_set_flex_flow(page, LV_FLEX_FLOW_COLUMN);
@@ -553,9 +557,7 @@ void metronomepage_init(gui_config_t *cfg) {
 	lv_slider_set_range(slider, METRONOME_BPM_MIN, METRONOME_BPM_MAX);
 	lv_obj_add_style(slider, &theme_style_slider_track, LV_PART_MAIN);
 	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
-	lv_obj_add_style(slider, &theme_style_accent_bg, LV_PART_INDICATOR);
 	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_KNOB);
-	lv_obj_set_style_bg_color(slider, lv_color_white(), LV_PART_KNOB);
 	lv_obj_set_style_pad_all(slider, 8, LV_PART_KNOB);
 	lv_obj_set_style_shadow_width(slider, 8, LV_PART_KNOB);
 	lv_obj_set_style_shadow_opa(slider, LV_OPA_30, LV_PART_KNOB);

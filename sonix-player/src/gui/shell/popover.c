@@ -66,7 +66,7 @@ void popover_init(void) {
 	lv_obj_set_width(card, POPOVER_WIDTH);
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, POPOVER_RADIUS, 0);
+	theme_add_popup(card, POPOVER_RADIUS);
 	lv_obj_set_style_border_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 8, 0);
 	lv_obj_set_style_pad_gap(card, 0, 0);
@@ -106,7 +106,7 @@ void popover_show(lv_obj_t *anchor, const popover_item_t *items, int count) {
 							  LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
 		lv_obj_set_style_bg_opa(row, LV_OPA_TRANSP, 0);
 		lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row, 10, 0);
+		theme_add_corner(row, 10);
 		lv_obj_set_style_border_width(row, 0, 0);
 		lv_obj_set_style_shadow_width(row, 0, 0);
 		lv_obj_set_style_pad_hor(row, 14, 0);
@@ -134,7 +134,7 @@ void popover_show(lv_obj_t *anchor, const popover_item_t *items, int count) {
 		// A hairline between rows, not after the last.
 		if (i + 1 < count) {
 			lv_obj_t *sep = lv_obj_create(card);
-			lv_obj_set_size(sep, lv_pct(94), 1);
+			lv_obj_set_size(sep, lv_pct(theme_get_design() == THEME_DESIGN_BREEZE ? 100 : 94), 1);
 			lv_obj_set_style_bg_color(sep, theme()->text_secondary, 0);
 			lv_obj_set_style_bg_opa(sep, LV_OPA_20, 0);
 			lv_obj_set_style_border_width(sep, 0, 0);

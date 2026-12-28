@@ -85,12 +85,7 @@ static void build_filter_page(gui_config_t *cfg) {
 	}
 
 	// An explanatory note: DAC filters mean nothing to most listeners.
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr(alsa_board_is_cs43131() ? "musicsettings_filter_note_cs43131" : "musicsettings_filter_note"));
+	settingsrow_note(container, alsa_board_is_cs43131() ? "musicsettings_filter_note_cs43131" : "musicsettings_filter_note");
 
 	refresh_filter_checks();
 	switcher_attach_back_gesture(dacfilter_screen);
@@ -232,7 +227,6 @@ static void refresh_mseb_sliders(void) {
 	for (int i = 0; i < MSEB_BANDS; i++) {
 		theme_apply_slider_knob(mseb_sliders[i]);
 		if (mseb_sliders[i]) {
-			lv_obj_set_style_bg_color(mseb_sliders[i], theme()->accent, LV_PART_INDICATOR);
 			lv_obj_set_style_bg_color(mseb_sliders[i], theme()->text_secondary, LV_PART_MAIN);
 		}
 	}
@@ -312,12 +306,7 @@ static void build_fade_page(gui_config_t *cfg) {
 										  &fade_slider, fade_toggle_cb, fade_slider_cb);
 	lv_slider_set_value(fade_slider, fade_seconds_setting() - FADE_MIN_SECONDS, LV_ANIM_OFF);
 
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr("musicsettings_fade_note"));
+	settingsrow_note(container, "musicsettings_fade_note");
 
 	fade_refresh_labels();
 	switcher_attach_back_gesture(fade_screen);
@@ -378,12 +367,7 @@ static void build_soundfield_page(gui_config_t *cfg) {
 	lv_slider_set_value(soundfield_slider,
 						(soundfield_get_width() - SOUNDFIELD_WIDTH_MIN) / SOUNDFIELD_WIDTH_STEP, LV_ANIM_OFF);
 
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr("musicsettings_soundstage_note"));
+	settingsrow_note(container, "musicsettings_soundstage_note");
 
 	soundfield_refresh();
 	switcher_attach_back_gesture(soundfield_screen);
@@ -568,12 +552,7 @@ static void build_balance_page(gui_config_t *cfg) {
 											 &balance_value, &balance_slider, balance_toggle_cb, balance_slider_cb);
 	lv_slider_set_value(balance_slider, (balance_get_value() - BALANCE_MIN) / BALANCE_STEP, LV_ANIM_OFF);
 
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr("musicsettings_balance_note"));
+	settingsrow_note(container, "musicsettings_balance_note");
 
 	// Both channels as one, for a single earbud or one ear.
 	mono_row = settingsrow_toggle(container, "musicsettings_mono_audio", &mono_switch, mono_cb);
@@ -674,12 +653,7 @@ static void build_volume_limit_page(gui_config_t *cfg) {
 		lv_obj_add_event_cb(vlimit_sliders[i], vlimit_released_cb, LV_EVENT_RELEASED, NULL);
 	}
 
-	lv_obj_t *note = lv_label_create(container);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr("musicsettings_volume_limit_note"));
+	settingsrow_note(container, "musicsettings_volume_limit_note");
 
 	vlimit_refresh();
 	lv_obj_add_event_cb(vlimit_screen, vlimit_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
@@ -872,8 +846,7 @@ static void build_mseb_page(gui_config_t *cfg) {
 		lv_obj_set_width(card, lv_pct(100));
 		lv_obj_set_height(card, 104);
 		lv_obj_add_style(card, &theme_style_card, 0);
-		lv_obj_set_style_radius(card, 12, 0);
-		lv_obj_set_style_border_width(card, 0, 0);
+		theme_add_row(card, 8);
 		lv_obj_set_style_shadow_width(card, 0, 0);
 		lv_obj_set_style_pad_hor(card, 20, 0);
 		lv_obj_set_style_pad_ver(card, 12, 0);
@@ -908,9 +881,7 @@ static void build_mseb_page(gui_config_t *cfg) {
 		lv_obj_set_style_bg_color(slider, theme()->text_secondary, LV_PART_MAIN);
 		lv_obj_set_style_bg_opa(slider, LV_OPA_40, LV_PART_MAIN);
 		lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
-		lv_obj_set_style_bg_color(slider, theme()->accent, LV_PART_INDICATOR);
 		lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_KNOB);
-		lv_obj_set_style_bg_color(slider, lv_color_white(), LV_PART_KNOB);
 		theme_apply_slider_knob(slider);
 		lv_obj_set_style_pad_all(slider, 7, LV_PART_KNOB);
 		lv_obj_set_style_shadow_width(slider, 6, LV_PART_KNOB);
@@ -1111,17 +1082,6 @@ static void folder_chain_cb(lv_event_t *e) {
 	device_state_set_folder_chaining(lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED));
 }
 
-// The dim paragraph under a toggle that needs one.
-static lv_obj_t *option_note(lv_obj_t *parent, const char *text) {
-	lv_obj_t *note = lv_label_create(parent);
-	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note, lv_pct(100));
-	lv_obj_add_style(note, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note, &font_ui_22, 0);
-	lv_label_set_text(note, tr(text));
-	return note;
-}
-
 // ---------------------------------------------------------------------------
 // Scan options
 //
@@ -1289,12 +1249,12 @@ static void build_scan_page(gui_config_t *cfg) {
 	settingsrow_title_corner_slots(settingsrow_page_title(scan_screen), cfg, 0);
 
 	settingsrow_action(container, "musicsettings_scan_music_library", scan_row_cb, NULL);
-	option_note(container, "musicsettings_scan_music_library_note");
+	settingsrow_note(container, "musicsettings_scan_music_library_note");
 	settingsrow_action(container, "musicsettings_check_now", check_now_row_cb, NULL);
-	option_note(container, "libraryscan_check_note");
+	settingsrow_note(container, "libraryscan_check_note");
 	lv_obj_t *pull_switch = NULL;
 	settingsrow_toggle(container, "musicsettings_pull_to_check", &pull_switch, pull_to_check_cb);
-	option_note(container, "musicsettings_pull_to_check_note");
+	settingsrow_note(container, "musicsettings_pull_to_check_note");
 	lv_obj_set_state(pull_switch, LV_STATE_CHECKED, music_pull_to_check());
 
 	settingsrow_toggle(container, "musicsettings_do_not_ignore_articles", &keep_articles_switch, keep_articles_cb);
@@ -1305,14 +1265,14 @@ static void build_scan_page(gui_config_t *cfg) {
 	// What happens when the card comes back from somewhere else: its new
 	// files go into the index without a scan.
 	settingsrow_toggle(container, "musicsettings_detect_changes", &detect_changes_switch, detect_changes_cb);
-	option_note(container, "musicsettings_detect_changes_note");
+	settingsrow_note(container, "musicsettings_detect_changes_note");
 	if (library_detect_changes()) {
 		lv_obj_add_state(detect_changes_switch, LV_STATE_CHECKED);
 	}
 
 	lv_obj_t *retagged_switch = NULL;
 	retagged_row = settingsrow_toggle(container, "musicsettings_detect_retagged", &retagged_switch, detect_retagged_cb);
-	retagged_note = option_note(container, "musicsettings_detect_retagged_note");
+	retagged_note = settingsrow_note(container, "musicsettings_detect_retagged_note");
 	lv_obj_set_state(retagged_switch, LV_STATE_CHECKED, library_detect_retagged());
 	retagged_show();
 
@@ -1333,10 +1293,10 @@ static void build_scan_page(gui_config_t *cfg) {
 		split_genre_pill[i] =
 			settingsrow_pill_text(split_genres_pills, SPLIT_GENRE_PILLS[i].text, (int)SPLIT_GENRE_PILLS[i].bit, genre_pill_cb);
 	}
-	option_note(container, "musicsettings_split_note");
+	settingsrow_note(container, "musicsettings_split_note");
 
 	settingsrow_toggle(container, "musicsettings_join_albums", &join_albums_switch, join_albums_cb);
-	option_note(container, "musicsettings_join_albums_note");
+	settingsrow_note(container, "musicsettings_join_albums_note");
 
 	organize_refresh();
 	lv_obj_add_event_cb(scan_screen, scan_page_loading_cb, LV_EVENT_SCREEN_LOAD_START, NULL);
@@ -1503,7 +1463,7 @@ static void build_library_page(gui_config_t *cfg) {
 	// size the lists never ask for -- so switching it on fills the thumbnail
 	// database with rather bigger pictures the first time it is flicked through.
 	settingsrow_toggle(container, "cover_flow", &coverflow_switch, coverflow_cb);
-	option_note(container, "cover_flow_note");
+	settingsrow_note(container, "cover_flow_note");
 	if (coverflow_enabled()) {
 		lv_obj_add_state(coverflow_switch, LV_STATE_CHECKED);
 	}
@@ -1512,7 +1472,7 @@ static void build_library_page(gui_config_t *cfg) {
 	// list of its tracks, with the grouping button in the corner on an
 	// artist's.
 	settingsrow_toggle(container, "musicsettings_album_view", &album_view_switch, album_view_cb);
-	option_note(container, "musicsettings_artist_opens_albums_note");
+	settingsrow_note(container, "musicsettings_artist_opens_albums_note");
 	if (medialist_album_view()) {
 		lv_obj_add_state(album_view_switch, LV_STATE_CHECKED);
 	}
@@ -1520,7 +1480,7 @@ static void build_library_page(gui_config_t *cfg) {
 	// How an album's own page is laid out: the plain list, or the cover and
 	// what the record is at the top with the tracks under it.
 	settingsrow_toggle(container, "musicsettings_album_head", &album_head_switch, album_head_cb);
-	option_note(container, "musicsettings_album_head_note");
+	settingsrow_note(container, "musicsettings_album_head_note");
 	if (medialist_album_head()) {
 		lv_obj_add_state(album_head_switch, LV_STATE_CHECKED);
 	}
@@ -1532,15 +1492,14 @@ static void build_library_page(gui_config_t *cfg) {
 	artist_pill[2] = settingsrow_pill(artist_pills, "music_genres", MEDIALIST_ARTIST_GENRES, artist_pick_cb);
 	artist_pill[3] = settingsrow_pill(artist_pills, "favourites", MEDIALIST_ARTIST_FAVOURITES, artist_pick_cb);
 	artist_pill[4] = settingsrow_pill(artist_pills, "playlists", MEDIALIST_ARTIST_PLAYLISTS, artist_pick_cb);
-	option_note(container, "musicsettings_show_artist_note");
+	settingsrow_note(container, "musicsettings_show_artist_note");
 	artist_refresh();
-	theme_register_refresh(artist_refresh);
 
 	// A small mark under a track's title saying what the file is. It comes from
 	// what the scan wrote down, so a library indexed by an older build wears no
 	// badges until it is scanned again.
 	settingsrow_toggle(container, "audio_quality", &quality_badges_switch, quality_badges_cb);
-	option_note(container, "musicsettings_shows_the_tracks_audio_quality_wi");
+	settingsrow_note(container, "musicsettings_shows_the_tracks_audio_quality_wi");
 	if (medialist_quality_badges()) {
 		lv_obj_add_state(quality_badges_switch, LV_STATE_CHECKED);
 	}
@@ -1548,7 +1507,7 @@ static void build_library_page(gui_config_t *cfg) {
 	// The library lists open on what is playing: the track in All tracks, what
 	// it belongs to in the others.
 	settingsrow_toggle(container, "musicsettings_go_to_current", &go_to_current_switch, go_to_current_cb);
-	option_note(container, "musicsettings_go_to_current_note");
+	settingsrow_note(container, "musicsettings_go_to_current_note");
 	if (medialist_go_to_current()) {
 		lv_obj_add_state(go_to_current_switch, LV_STATE_CHECKED);
 	}
@@ -1557,7 +1516,7 @@ static void build_library_page(gui_config_t *cfg) {
 	// from the card and from the library. Off by default: it is the one
 	// button on these lists that cannot be undone.
 	settingsrow_toggle(container, "musicsettings_allow_delete", &allow_delete_switch, allow_delete_cb);
-	option_note(container, "musicsettings_allow_delete_note");
+	settingsrow_note(container, "musicsettings_allow_delete_note");
 	if (medialist_allow_delete()) {
 		lv_obj_add_state(allow_delete_switch, LV_STATE_CHECKED);
 	}
@@ -1588,18 +1547,17 @@ static void build_nowplaying_page(gui_config_t *cfg) {
 		settingsrow_pill(layout_pills, "musicsettings_layout_studio", PLAYER_LAYOUT_STUDIO, layout_pick_cb);
 
 	layout_refresh();
-	theme_register_refresh(layout_refresh);
 
 	// Said here rather than left to be discovered: the Waveform arrangement is
 	// built out of a file on the card -- the shape of the track, the sleeve it
 	// takes its colour from, the tags in the pill -- so a radio station, a
 	// stream from a phone and an audiobook all get the standard one whatever
 	// this says. Studio asks for less and takes all of them.
-	option_note(container, "musicsettings_local_only_note");
+	settingsrow_note(container, "musicsettings_local_only_note");
 
 	// The sleeve's colour as the accent of the other two arrangements too.
 	settingsrow_toggle(container, "musicsettings_cover_accent", &cover_accent_switch, cover_accent_cb);
-	option_note(container, "musicsettings_cover_accent_note");
+	settingsrow_note(container, "musicsettings_cover_accent_note");
 	if (player_cover_accent()) {
 		lv_obj_add_state(cover_accent_switch, LV_STATE_CHECKED);
 	}
@@ -1608,7 +1566,7 @@ static void build_nowplaying_page(gui_config_t *cfg) {
 	// centre and on the screensaver: the album's artist, as the record is
 	// filed, or the track's own. Off by default -- see metadata_shown_artist().
 	settingsrow_toggle(container, "musicsettings_track_artist", &track_artist_switch, track_artist_cb);
-	option_note(container, "musicsettings_track_artist_note");
+	settingsrow_note(container, "musicsettings_track_artist_note");
 	if (metadata_track_artist()) {
 		lv_obj_add_state(track_artist_switch, LV_STATE_CHECKED);
 	}
@@ -1617,7 +1575,7 @@ static void build_nowplaying_page(gui_config_t *cfg) {
 	// rather than on the home screen. Read once, at startup (main.c).
 	settingsrow_toggle(container, "musicsettings_nowplaying_at_boot", &nowplaying_at_boot_switch,
 					   nowplaying_at_boot_cb);
-	option_note(container, "musicsettings_nowplaying_at_boot_note");
+	settingsrow_note(container, "musicsettings_nowplaying_at_boot_note");
 	if (config_get_bool("music", "nowplaying_at_boot", false)) {
 		lv_obj_add_state(nowplaying_at_boot_switch, LV_STATE_CHECKED);
 	}
@@ -1698,14 +1656,13 @@ static void build_playback_page(gui_config_t *cfg) {
 	queue_next_pill = settingsrow_pill(queue_pills, "queue_add_next", 0, queue_add_pick_cb);
 	queue_end_pill = settingsrow_pill(queue_pills, "queue_add_end", 1, queue_add_pick_cb);
 	queue_add_refresh();
-	theme_register_refresh(queue_add_refresh);
 
 	// Which of the two shuffles "Play in random order" starts. The mode button
 	// on the player still reaches both by hand; this only decides what that one
 	// action means. Off by default, so the action stays the plain shuffle: once
 	// through the list and stop.
 	settingsrow_toggle(container, "musicsettings_continuous_shuffle", &endless_shuffle_switch, endless_shuffle_cb);
-	option_note(container, "musicsettings_shuffle_note");
+	settingsrow_note(container, "musicsettings_shuffle_note");
 	if (musicsettings_endless_shuffle()) {
 		lv_obj_add_state(endless_shuffle_switch, LV_STATE_CHECKED);
 	}
@@ -1726,7 +1683,7 @@ static void build_playback_page(gui_config_t *cfg) {
 	// What "back to back" means here, since the answer is not obvious: the next
 	// record is the next one in the album list, and the repeat setting does not
 	// get to send the same one round again.
-	option_note(container, "musicsettings_album_chaining_note");
+	settingsrow_note(container, "musicsettings_album_chaining_note");
 	if (device_state_album_chaining()) {
 		lv_obj_add_state(album_chain_switch, LV_STATE_CHECKED);
 	}
@@ -1734,7 +1691,7 @@ static void build_playback_page(gui_config_t *cfg) {
 	// The same for a folder started from the browser. The order it walks in is
 	// worth spelling out, because it is chosen and not obvious.
 	settingsrow_toggle(container, "musicsettings_play_by_folder", &folder_chain_switch, folder_chain_cb);
-	option_note(container, "musicsettings_folder_chaining_note");
+	settingsrow_note(container, "musicsettings_folder_chaining_note");
 	if (device_state_folder_chaining()) {
 		lv_obj_add_state(folder_chain_switch, LV_STATE_CHECKED);
 	}
@@ -2001,8 +1958,6 @@ void musicsettings_init(gui_config_t *cfg) {
 	build_dsd_page(cfg);
 	settingsrow_add(container, "musicsettings_dsd", NULL, switch_screen_cb, dsd_screen);
 
-	theme_register_refresh(rg_refresh);
-	theme_register_refresh(dsd_gain_refresh);
 	lv_obj_add_event_cb(musicsettings_screen, musicsettings_loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 
 	// What was chosen last time becomes effective at boot. audio_init has

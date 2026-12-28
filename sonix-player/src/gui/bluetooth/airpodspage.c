@@ -185,8 +185,8 @@ static void tab_clicked_cb(lv_event_t *e) {
 }
 
 static void set_tab_active(int index, bool active) {
-	lv_obj_set_style_bg_color(tabs[index], active ? theme()->accent : theme()->surface_pressed, 0);
-	lv_obj_set_style_image_recolor(tab_icons[index], active ? lv_color_white() : theme()->text_primary, 0);
+	theme_button_set(tabs[index], active);
+	lv_obj_set_style_image_recolor(tab_icons[index], theme_button_ink(active), 0);
 }
 
 static void redraw_tabbar(const airpods_state_t *state) {
@@ -394,7 +394,7 @@ static void build_tabbar(lv_obj_t *container) {
 	lv_obj_set_width(tabbar, lv_pct(100));
 	lv_obj_set_height(tabbar, LV_SIZE_CONTENT);
 	lv_obj_add_style(tabbar, &theme_style_card, 0);
-	lv_obj_set_style_radius(tabbar, 12, 0);
+	theme_add_corner(tabbar, 12);
 	lv_obj_set_style_border_width(tabbar, 0, 0);
 	lv_obj_set_style_shadow_width(tabbar, 0, 0);
 	lv_obj_set_style_pad_all(tabbar, 10, 0);
@@ -406,7 +406,7 @@ static void build_tabbar(lv_obj_t *container) {
 	for (int i = 0; i < TAB_COUNT; i++) {
 		tabs[i] = lv_btn_create(tabbar);
 		lv_obj_set_size(tabs[i], TAB_WIDTH, TAB_HEIGHT);
-		lv_obj_set_style_radius(tabs[i], LV_RADIUS_CIRCLE, 0);
+		theme_add_corner(tabs[i], LV_RADIUS_CIRCLE);
 		lv_obj_set_style_shadow_width(tabs[i], 0, 0);
 		lv_obj_set_style_border_width(tabs[i], 0, 0);
 		lv_obj_add_event_cb(tabs[i], tab_clicked_cb, LV_EVENT_CLICKED, (void *)(intptr_t)TAB_MODES[i]);
@@ -431,7 +431,7 @@ static void build_hold_page(gui_config_t *cfg) {
 	lv_obj_set_width(hint, lv_pct(100));
 	lv_obj_add_style(hint, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(hint, &font_ui_20, 0);
-	lv_obj_set_style_pad_hor(hint, 4, 0);
+	lv_obj_add_style(hint, &theme_style_note, 0);
 	lv_obj_set_style_margin_bottom(hint, 6, 0);
 
 	// Written out rather than looped over a table of names: the tool that keeps
@@ -452,8 +452,7 @@ void airpodspage_init(gui_config_t *cfg) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_ver(card, 22, 0);
 	lv_obj_set_style_pad_hor(card, 10, 0);

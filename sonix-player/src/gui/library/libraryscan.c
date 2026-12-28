@@ -276,15 +276,14 @@ static lv_obj_t *pick_button(lv_obj_t *parent, const char *text, bool accent, lv
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_height(btn, 56);
 	lv_obj_set_flex_grow(btn, 1);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
-	lv_obj_set_style_bg_color(btn, accent ? theme()->accent : theme()->surface_pressed, 0);
+	theme_button_set(btn, accent);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, NULL);
 	lv_obj_t *label = lv_label_create(btn);
 	lv_label_set_text(label, tr(text));
 	lv_obj_set_style_text_font(label, &font_ui_22, 0);
-	lv_obj_set_style_text_color(label, accent ? lv_color_white() : theme()->text_primary, 0);
 	lv_obj_center(label);
 	return btn;
 }
@@ -309,7 +308,7 @@ static void pick_build(void) {
 	lv_obj_set_size(card, cfg->screen_width - 2 * cfg->padding, LV_SIZE_CONTENT);
 	lv_obj_set_style_max_height(card, cfg->screen_height - cfg->top_bar_height - 2 * cfg->padding, 0);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 16, 0);
+	theme_add_popup(card, 16);
 	lv_obj_set_style_border_width(card, 0, 0);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
@@ -364,7 +363,7 @@ static void pick_append(int n) {
 		lv_obj_t *row = lv_btn_create(pick_list);
 		lv_obj_set_size(row, lv_pct(100), 60);
 		lv_obj_set_style_bg_color(row, theme()->surface_pressed, 0);
-		lv_obj_set_style_radius(row, 10, 0);
+		theme_add_corner(row, 10);
 		lv_obj_set_style_shadow_width(row, 0, 0);
 		lv_obj_set_style_border_width(row, 0, 0);
 		lv_obj_set_style_pad_hor(row, 16, 0);
@@ -425,22 +424,23 @@ void libraryscan_choose_folders(void) {
 
 // Both buttons sit at the same place at the bottom of the screen; only one is
 // ever visible.
-static lv_obj_t *make_button(lv_obj_t *parent, const char *text, lv_color_t colour, lv_event_cb_t cb,
-							 gui_config_t *cfg) {
+static lv_obj_t *make_button(lv_obj_t *parent, const char *text, bool accent, lv_event_cb_t cb, gui_config_t *cfg) {
 	lv_obj_t *button = lv_btn_create(parent);
 	lv_obj_set_size(button, 240, 68);
 	lv_obj_align(button, LV_ALIGN_BOTTOM_MID, 0, -(cfg->padding * 2));
 	lv_obj_add_style(button, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_bg_color(button, colour, 0);
-	lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
-	lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	if (accent) {
+		theme_button_set(button, true);
+	} else {
+		theme_button_set_cancel(button);
+	}
+	theme_add_corner(button, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(button, 0, 0);
 	lv_obj_add_event_cb(button, cb, LV_EVENT_CLICKED, NULL);
 
 	lv_obj_t *label = lv_label_create(button);
 	lv_label_set_text(label, tr(text));
 	lv_obj_set_style_text_font(label, &font_ui_24, 0);
-	lv_obj_set_style_text_color(label, lv_color_white(), 0);
 	lv_obj_center(label);
 
 	return button;
@@ -653,8 +653,8 @@ void libraryscan_init(gui_config_t *cfg) {
 
 	// The two buttons share the foot of the page: cancel while the scan runs, OK
 	// once it is done.
-	cancel_button = make_button(libraryscan_screen, "cancel", lv_color_make(210, 66, 58), cancel_cb, cfg);
-	ok_button = make_button(libraryscan_screen, "ok", theme()->accent, ok_cb, cfg);
+	cancel_button = make_button(libraryscan_screen, "cancel", false, cancel_cb, cfg);
+	ok_button = make_button(libraryscan_screen, "ok", true, ok_cb, cfg);
 	lv_obj_set_hidden(ok_button, true);
 
 	poll_timer = lv_timer_create(poll_cb, SCAN_POLL_MS, NULL);

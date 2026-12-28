@@ -730,10 +730,9 @@ static lv_obj_t *make_row(const char *name, const char *detail, const char *cove
 	lv_obj_set_size(row, lv_pct(100), 88);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, 12, 0);
-	lv_obj_set_style_border_width(row, 0, 0);
+	theme_add_row(row, 8);
 	lv_obj_set_style_shadow_width(row, 0, 0);
-	lv_obj_set_style_pad_hor(row, 16, 0);
+	lv_obj_add_style(row, &theme_style_row_inset, 0);
 	lv_obj_set_style_pad_ver(row, 0, 0);
 	lv_obj_set_style_pad_column(row, 8, 0);
 	lv_obj_set_scrollable(row, false);
@@ -2027,10 +2026,7 @@ static lv_obj_t *search_pills[3];
 
 static void paint_search_pills(void) {
 	for (int i = 0; i < 3; i++) {
-		bool on = i == search_kind_index;
-		lv_obj_set_style_bg_color(search_pills[i], on ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_set_style_text_color(lv_obj_get_child(search_pills[i], 0), on ? lv_color_white() : theme()->text_primary,
-									0);
+		theme_button_set(search_pills[i], i == search_kind_index);
 	}
 }
 
@@ -2103,8 +2099,9 @@ static void build_search_page(gui_config_t *cfg) {
 	lv_obj_set_size(search_field, cfg->screen_width - 2 * cfg->padding, 62);
 	lv_obj_set_scrollbar_mode(search_field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(search_field, LV_ALIGN_TOP_LEFT, cfg->padding, top);
+	lv_obj_add_style(search_field, &theme_style_under_header, 0);
 	lv_obj_add_style(search_field, &theme_style_card, 0);
-	lv_obj_set_style_radius(search_field, 12, 0);
+	theme_add_field(search_field, true);
 	lv_obj_set_style_border_width(search_field, 0, 0);
 	lv_obj_set_style_shadow_width(search_field, 0, 0);
 	lv_obj_set_style_pad_all(search_field, 14, 0);
@@ -2117,6 +2114,7 @@ static void build_search_page(gui_config_t *cfg) {
 	search_clear_btn = lv_btn_create(search_screen);
 	lv_obj_set_size(search_clear_btn, 56, 56);
 	lv_obj_align(search_clear_btn, LV_ALIGN_TOP_RIGHT, -cfg->padding - 4, top + (62 - 56) / 2);
+	lv_obj_add_style(search_clear_btn, &theme_style_under_header, 0);
 	lv_obj_set_style_bg_opa(search_clear_btn, LV_OPA_TRANSP, 0);
 	lv_obj_set_style_shadow_width(search_clear_btn, 0, 0);
 	lv_obj_set_style_border_width(search_clear_btn, 0, 0);
@@ -2137,10 +2135,11 @@ static void build_search_page(gui_config_t *cfg) {
 	for (int i = 0; i < 3; i++) {
 		lv_obj_t *pill = lv_btn_create(search_screen);
 		lv_obj_set_size(pill, 140, 52);
-		lv_obj_set_style_radius(pill, LV_RADIUS_CIRCLE, 0);
+		theme_add_corner(pill, LV_RADIUS_CIRCLE);
 		lv_obj_set_style_shadow_width(pill, 0, 0);
 		lv_obj_set_style_border_width(pill, 0, 0);
 		lv_obj_align(pill, LV_ALIGN_TOP_LEFT, cfg->padding + i * 150, top + 78);
+		lv_obj_add_style(pill, &theme_style_under_header, 0);
 		lv_obj_add_event_cb(pill, search_pill_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
 
 		lv_obj_t *label = lv_label_create(pill);
@@ -2154,7 +2153,6 @@ static void build_search_page(gui_config_t *cfg) {
 	search_keyboard = keyboard_create(search_screen, cfg->screen_width, 316, search_field, NULL, "ok",
 									  search_accept_cb, NULL);
 	switcher_attach_back_gesture(search_screen);
-	theme_register_refresh(paint_search_pills);
 }
 
 // ---------------------------------------------------------------------------
@@ -2367,8 +2365,6 @@ static void paint_login(void) {
 	}
 	lv_obj_set_style_text_color(login_url, theme()->accent, 0);
 	lv_obj_set_style_text_color(login_code, theme()->text_primary, 0);
-	lv_obj_set_style_bg_color(login_retry, theme()->accent, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(login_retry, 0), lv_color_white(), 0);
 }
 
 static void build_login_page(gui_config_t *cfg) {
@@ -2452,7 +2448,8 @@ static void build_login_page(gui_config_t *cfg) {
 	login_retry = lv_btn_create(box);
 	lv_obj_set_size(login_retry, LV_SIZE_CONTENT, 56);
 	lv_obj_set_style_pad_hor(login_retry, 22, 0);
-	lv_obj_set_style_radius(login_retry, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(login_retry, LV_RADIUS_CIRCLE);
+	theme_button_set(login_retry, true);
 	lv_obj_set_style_shadow_width(login_retry, 0, 0);
 	lv_obj_set_style_border_width(login_retry, 0, 0);
 	lv_obj_add_event_cb(login_retry, login_retry_cb, LV_EVENT_CLICKED, NULL);
@@ -2575,10 +2572,7 @@ static void quality_refresh(void) {
 		if (!quality_pills[i]) {
 			continue;
 		}
-		bool on = QUALITY_VALUES[i] == current;
-		lv_obj_set_style_bg_color(quality_pills[i], on ? theme()->accent : theme()->surface_pressed, 0);
-		lv_obj_set_style_text_color(lv_obj_get_child(quality_pills[i], 0), on ? lv_color_white() : theme()->text_primary,
-									0);
+		theme_button_set(quality_pills[i], QUALITY_VALUES[i] == current);
 	}
 }
 
@@ -2632,8 +2626,7 @@ static void build_settings_page(gui_config_t *cfg) {
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, 8);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_row(card, 18, 0);
@@ -2662,7 +2655,7 @@ static void build_settings_page(gui_config_t *cfg) {
 		lv_obj_t *btn = lv_btn_create(pills);
 		lv_obj_set_size(btn, LV_SIZE_CONTENT, 56);
 		lv_obj_set_style_pad_hor(btn, 22, 0);
-		lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0);
+		theme_add_corner(btn, LV_RADIUS_CIRCLE);
 		lv_obj_set_style_shadow_width(btn, 0, 0);
 		lv_obj_set_style_border_width(btn, 0, 0);
 		lv_obj_add_event_cb(btn, quality_pick_cb, LV_EVENT_CLICKED, (void *)(intptr_t)QUALITY_VALUES[i]);
@@ -2680,7 +2673,6 @@ static void build_settings_page(gui_config_t *cfg) {
 	settingsrow_action(container, "leave", logout_cb, NULL);
 
 	quality_refresh();
-	theme_register_refresh(quality_refresh);
 	switcher_attach_back_gesture(tsettings_screen);
 }
 
@@ -2751,12 +2743,8 @@ static void rebuild_home(void) {
 
 	if (!tidal_configured()) {
 		update_corner_buttons();
-		lv_obj_t *note = lv_label_create(home_container);
-		lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
-		lv_obj_set_width(note, lv_pct(100));
-		lv_obj_add_style(note, &theme_style_text_dim, 0);
+		lv_obj_t *note = settingsrow_note(home_container, "api_keys_unavailable");
 		lv_obj_set_style_text_font(note, &font_ui_20, 0);
-		lv_label_set_text(note, tr("api_keys_unavailable"));
 		return;
 	}
 
@@ -2773,7 +2761,7 @@ static void rebuild_home(void) {
 		lv_obj_add_style(note, &theme_style_text, 0); // normal colour: it is an instruction
 		lv_obj_set_style_text_font(note, &font_ui_22, 0);
 		lv_obj_set_style_text_align(note, LV_TEXT_ALIGN_CENTER, 0);
-		lv_obj_set_style_pad_hor(note, 4, 0);
+		lv_obj_add_style(note, &theme_style_note, 0);
 		lv_obj_set_style_pad_top(note, 14, 0);
 		lv_label_set_text(note, tr("enable_wi_fi_first"));
 		lv_obj_t *row = settingsrow_add(home_container, "wi_fi_settings", NULL, open_wifi_settings_cb, NULL);

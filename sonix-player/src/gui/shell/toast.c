@@ -31,12 +31,6 @@
 // lost in the middle of it.
 #define TOAST_HEIGHT 200
 
-// The Adwaita "success" green, the same one the active chevrons use, so a
-// confirmation reads as one across the interface, and the Adwaita red beside
-// it for the card that reports a failure.
-#define TOAST_GREEN lv_color_make(0x2e, 0xc2, 0x7e)
-#define TOAST_RED lv_color_make(0xe0, 0x1b, 0x24)
-
 static lv_obj_t *veil;
 static lv_obj_t *card;
 static lv_obj_t *icon;
@@ -113,7 +107,7 @@ void toast_init(gui_config_t *cfg) {
 
 	icon = lv_image_create(card);
 	lv_image_set_src(icon, &icon_circle_check);
-	lv_obj_set_style_image_recolor(icon, TOAST_GREEN, 0);
+	lv_obj_set_style_image_recolor(icon, theme_positive(), 0);
 	lv_obj_set_style_image_recolor_opa(icon, LV_OPA_COVER, 0);
 
 	label = lv_label_create(card);
@@ -185,13 +179,13 @@ static void show(const lv_image_dsc_t *glyph, lv_color_t colour, const char *tex
 	lv_timer_resume(hide_timer);
 }
 
-void toast_success(const char *text) { show(&icon_circle_check, TOAST_GREEN, text); }
+void toast_success(const char *text) { show(&icon_circle_check, theme_positive(), text); }
 
-void toast_error(const char *text) { show(&icon_circle_alert, TOAST_RED, text); }
+void toast_error(const char *text) { show(&icon_circle_alert, theme_negative(), text); }
 
-void toast_plain(const char *text) { show(NULL, TOAST_GREEN, text); }
+void toast_plain(const char *text) { show(NULL, theme_positive(), text); }
 
-void toast_glyph(const lv_image_dsc_t *glyph, const char *text) { show(glyph, TOAST_GREEN, text); }
+void toast_glyph(const lv_image_dsc_t *glyph, const char *text) { show(glyph, theme_positive(), text); }
 
 void toast_busy(const char *text) {
 	if (!card) {

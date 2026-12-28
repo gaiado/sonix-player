@@ -25,6 +25,9 @@
 // reserve, since underestimating it lets a heading run under a button.
 #define CORNER_SLOT_GAP 6
 
+// How far under the top of those buttons the title starts.
+#define TITLE_DROP 10
+
 #define ROW_HEIGHT 100
 
 // A toggle card that also carries a slider, at its open height.
@@ -41,7 +44,6 @@
 // notches read as a dotted line, not a scale. Finer sliders (Soundfield width,
 // 0.00 to 2.00 in steps of 0.05) go without.
 #define SLIDER_TICK_MAX_STEPS 16
-#define ROW_RADIUS 12 // Adwaita boxed-list corner radius
 #define ROW_GAP 8
 
 // Every page heading, row name and card name goes through this file, so the
@@ -55,6 +57,9 @@ static void fit_title(lv_obj_t *label, int width);
 #define SETTINGSROW_MAX_TITLES 160
 static lv_obj_t *titles[SETTINGSROW_MAX_TITLES];
 static int title_count;
+
+// What marks the strip behind the title row among a screen's children.
+static char header_mark;
 
 static void title_deleted_cb(lv_event_t *e) {
 	lv_obj_t *label = lv_event_get_target(e);
@@ -72,7 +77,36 @@ static void refit_titles(void) {
 	}
 }
 
+// The strip the title, the chevron and the corner buttons stand on. First child
+// of the screen, so whatever a page adds is drawn over it.
+lv_obj_t *settingsrow_header(lv_obj_t *screen, gui_config_t *cfg) {
+	lv_obj_t *header = lv_obj_create(screen);
+	lv_obj_remove_style_all(header);
+	lv_obj_add_style(header, &theme_style_header, 0);
+	lv_obj_set_user_data(header, &header_mark);
+	lv_obj_set_size(header, cfg->screen_width, settingsrow_content_top(cfg) - cfg->top_bar_height);
+	lv_obj_set_ignore_layout(header, true);
+	lv_obj_align(header, LV_ALIGN_TOP_LEFT, -lv_obj_get_style_pad_left(screen, LV_PART_MAIN), (int)cfg->top_bar_height - lv_obj_get_style_pad_top(screen, LV_PART_MAIN));
+	lv_obj_set_scrollable(header, false);
+	lv_obj_set_clickable(header, false);
+	lv_obj_move_to_index(header, 0);
+	return header;
+}
+
+void settingsrow_header_show(lv_obj_t *screen, bool show) {
+	uint32_t count = lv_obj_get_child_count(screen);
+	for (uint32_t i = 0; i < count; i++) {
+		lv_obj_t *child = lv_obj_get_child(screen, (int32_t)i);
+		if (lv_obj_get_user_data(child) == &header_mark) {
+			lv_obj_set_hidden(child, !show);
+			return;
+		}
+	}
+}
+
 lv_obj_t *settingsrow_title(lv_obj_t *screen, gui_config_t *cfg, const char *text) {
+	settingsrow_header(screen, cfg);
+
 	lv_obj_t *label = lv_label_create(screen);
 	lv_label_set_text(label, tr(text));
 	lv_obj_add_style(label, &theme_style_text, 0);
@@ -88,10 +122,11 @@ lv_obj_t *settingsrow_title(lv_obj_t *screen, gui_config_t *cfg, const char *tex
 	// instead.
 	lv_obj_set_height(label, lv_font_get_line_height(&font_ui_32));
 	fit_title(label, cfg->screen_width - left - cfg->padding - CORNER_BTN_SIZE - 14);
-	lv_obj_align(label, LV_ALIGN_TOP_LEFT, left, cfg->top_bar_height + cfg->padding + 10);
+	lv_obj_align(label, LV_ALIGN_TOP_LEFT, left, cfg->top_bar_height + cfg->padding + TITLE_DROP);
 
 	if (title_count == 0) {
 		fonts_register_change(refit_titles);
+		theme_register_refresh(refit_titles);
 	}
 	if (title_count < SETTINGSROW_MAX_TITLES) {
 		titles[title_count++] = label;
@@ -140,6 +175,7 @@ lv_obj_t *settingsrow_page(lv_obj_t *screen, gui_config_t *cfg, const char *titl
 	lv_obj_set_flex_flow(container, LV_FLEX_FLOW_COLUMN);
 	lv_obj_set_flex_align(container, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_set_style_pad_gap(container, ROW_GAP, 0);
+	lv_obj_add_style(container, &theme_style_page, 0);
 
 	// Settings pages do not pull the player sheet in: a stray horizontal drag
 	// would drag it over the option being adjusted. The swipe-back gesture must
@@ -162,6 +198,7 @@ static void fit_title(lv_obj_t *label, int width) {
 	// fit at 26 either, and an ellipsis in a page title tells the reader
 	// nothing.
 	static lv_font_t *const STEPS[] = {&font_ui_32, &font_ui_28, &font_ui_26, &font_ui_24};
+	bool breeze = theme_get_design() == THEME_DESIGN_BREEZE;
 
 	// The text must be sized with the ellipsis out of the way: a
 	// LV_LABEL_LONG_DOT label does not keep the original string, so once LVGL
@@ -177,12 +214,15 @@ static void fit_title(lv_obj_t *label, int width) {
 		return;
 	}
 
-	for (size_t i = 0; i < sizeof(STEPS) / sizeof(STEPS[0]); i++) {
+	// Breeze starts a step down, and keeps every step level with the chevron.
+	for (size_t i = breeze ? 1 : 0; i < sizeof(STEPS) / sizeof(STEPS[0]); i++) {
 		lv_point_t size;
 		lv_text_get_size(&size, text, STEPS[i], 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
 		if (size.x <= width || i + 1 == sizeof(STEPS) / sizeof(STEPS[0])) {
 			lv_obj_set_style_text_font(label, STEPS[i], 0);
-			lv_obj_set_height(label, lv_font_get_line_height(STEPS[i]));
+			int height = lv_font_get_line_height(STEPS[i]);
+			lv_obj_set_height(label, height);
+			lv_obj_set_style_translate_y(label, breeze ? (CORNER_BTN_SIZE - height) / 2 - TITLE_DROP : 0, 0);
 			break;
 		}
 	}
@@ -293,10 +333,13 @@ lv_obj_t *settingsrow_page_title(lv_obj_t *screen) {
 static lv_obj_t *make_card(lv_obj_t *parent, const char *name, lv_obj_t **value_out, int height) {
 	lv_obj_t *card = lv_obj_create(parent);
 	lv_obj_set_width(card, lv_pct(100));
-	lv_obj_set_height(card, height);
+	if (height == ROW_HEIGHT) {
+		lv_obj_add_style(card, &theme_style_line_row, 0);
+	} else {
+		lv_obj_set_height(card, height);
+	}
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, ROW_RADIUS, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, ROW_GAP);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_hor(card, 20, 0);
 	lv_obj_set_style_pad_ver(card, 14, 0);
@@ -323,7 +366,7 @@ static lv_obj_t *make_card(lv_obj_t *parent, const char *name, lv_obj_t **value_
 }
 
 // Every stepped slider this file has built, so a theme change can repaint
-// their knob rings: the ring colour depends on the theme, and these pages are
+// their fill and knob: the colours depend on the theme, and these pages are
 // built once at startup.
 #define SETTINGSROW_MAX_SLIDERS 16
 static lv_obj_t *built_sliders[SETTINGSROW_MAX_SLIDERS];
@@ -335,8 +378,8 @@ static void settingsrow_refresh_theme(void) {
 	}
 }
 
-// The Adwaita slider shared by every card that carries one: thin round trough,
-// accent fill, plain white knob lifted by a shadow.
+// The slider shared by every card that carries one: a thin round trough and a
+// knob lifted by a shadow; theme_apply_slider_knob() paints the fill and the knob.
 static lv_obj_t *make_slider(lv_obj_t *card, int steps, lv_event_cb_t cb) {
 	lv_obj_t *slider = lv_slider_create(card);
 	lv_obj_set_width(slider, lv_pct(100));
@@ -351,16 +394,11 @@ static lv_obj_t *make_slider(lv_obj_t *card, int steps, lv_event_cb_t cb) {
 	// nearly the card colour itself, so a mid grey derived from the secondary
 	// text is used instead, which works in both themes.
 	//
-	// Shared styles rather than hand-set colours: a colour set here would freeze
-	// the accent that was live when the page was built, and these pages are
-	// built once at startup.
 	lv_obj_add_style(slider, &theme_style_slider_track, LV_PART_MAIN);
 
 	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
-	lv_obj_add_style(slider, &theme_style_accent_bg, LV_PART_INDICATOR);
 
 	lv_obj_set_style_radius(slider, LV_RADIUS_CIRCLE, LV_PART_KNOB);
-	lv_obj_set_style_bg_color(slider, lv_color_white(), LV_PART_KNOB);
 	theme_apply_slider_knob(slider);
 	if (built_slider_count < SETTINGSROW_MAX_SLIDERS) {
 		if (built_slider_count == 0) {
@@ -462,8 +500,7 @@ lv_obj_t *settingsrow_switch(lv_obj_t *parent, lv_event_cb_t cb) {
 	// Shared theme styles rather than colours frozen at creation: a hand-set
 	// colour would keep the palette the row was built under, leaving off-toggles
 	// white after a switch to the dark theme.
-	lv_obj_add_style(sw, &theme_style_switch, LV_PART_MAIN);
-	lv_obj_add_style(sw, &theme_style_switch_checked, LV_PART_INDICATOR | LV_STATE_CHECKED);
+	theme_add_switch(sw);
 	lv_obj_add_event_cb(sw, switch_tap_cb, LV_EVENT_CLICKED, sw);
 	if (cb) {
 		lv_obj_add_event_cb(sw, cb, LV_EVENT_VALUE_CHANGED, NULL);
@@ -504,7 +541,6 @@ typedef struct {
 	lv_obj_t *name;
 	lv_obj_t *toggle;
 	lv_obj_t *content;
-	int closed_h;
 	int open_h;
 } toggle_expand_t;
 
@@ -516,9 +552,9 @@ void settingsrow_toggle_expandable(lv_obj_t *card, lv_obj_t *name, lv_obj_t *tog
 	te->name = name;
 	te->toggle = toggle;
 	te->content = content;
-	te->closed_h = ROW_HEIGHT;
 	te->open_h = (int)lv_obj_get_height(card);
 	lv_obj_set_user_data(card, te);
+	lv_obj_add_style(card, &theme_style_line_row, 0); // its height while closed
 }
 
 void settingsrow_toggle_expanded(lv_obj_t *card, bool expanded) {
@@ -535,7 +571,7 @@ void settingsrow_toggle_expanded(lv_obj_t *card, bool expanded) {
 		lv_obj_align(te->name, LV_ALIGN_TOP_LEFT, 0, 0);
 		lv_obj_align(te->toggle, LV_ALIGN_TOP_RIGHT, 0, -4);
 	} else {
-		lv_obj_set_height(card, te->closed_h);
+		lv_obj_remove_local_style_prop(card, LV_STYLE_HEIGHT, 0);
 		lv_obj_set_hidden(te->content, true);
 		// Back to an ordinary toggle row.
 		lv_obj_align(te->name, LV_ALIGN_LEFT_MID, 0, 0);
@@ -657,17 +693,23 @@ void settingsrow_chevron_active(lv_obj_t *row, bool active) {
 	if (!chev) {
 		return;
 	}
+	lv_obj_remove_style(chev, &theme_style_marked, 0);
 	if (active) {
-		// Adwaita green, the "this one is on" colour, at full strength so it
-		// stands out against the muted grey of every other row.
-		lv_obj_set_style_image_recolor(chev, lv_color_make(46, 194, 126), 0);
-		lv_obj_set_style_image_recolor_opa(chev, LV_OPA_COVER, 0);
-		lv_obj_set_style_image_opa(chev, LV_OPA_COVER, 0);
-	} else {
-		lv_obj_remove_local_style_prop(chev, LV_STYLE_IMAGE_RECOLOR, 0);
-		lv_obj_remove_local_style_prop(chev, LV_STYLE_IMAGE_RECOLOR_OPA, 0);
-		lv_obj_set_style_image_opa(chev, LV_OPA_60, 0);
+		lv_obj_add_style(chev, &theme_style_marked, 0);
 	}
+	// At full strength, so it stands out against the muted grey of every other row.
+	lv_obj_set_style_image_opa(chev, active ? LV_OPA_COVER : LV_OPA_60, 0);
+}
+
+lv_obj_t *settingsrow_note(lv_obj_t *parent, const char *text) {
+	lv_obj_t *note = lv_label_create(parent);
+	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
+	lv_obj_set_width(note, lv_pct(100));
+	lv_obj_add_style(note, &theme_style_text_dim, 0);
+	lv_obj_add_style(note, &theme_style_loose_note, 0);
+	lv_obj_set_style_text_font(note, &font_ui_22, 0);
+	lv_label_set_text(note, tr(text));
+	return note;
 }
 
 lv_obj_t *settingsrow_action(lv_obj_t *parent, const char *name, lv_event_cb_t cb, void *user_data) {
@@ -690,7 +732,7 @@ lv_obj_t *settingsrow_heading(lv_obj_t *parent, const char *title) {
 	// and a disc of a record read as the same kind of heading.
 	lv_obj_set_style_text_font(heading, &font_ui_20_bold, 0);
 	lv_obj_set_style_pad_top(heading, 14, 0);
-	lv_obj_set_style_pad_hor(heading, 6, 0);
+	lv_obj_add_style(heading, &theme_style_heading, 0);
 	return heading;
 }
 
@@ -698,10 +740,10 @@ lv_obj_t *settingsrow_add(lv_obj_t *parent, const char *name, lv_obj_t **value_o
 						  void *user_data) {
 	lv_obj_t *row = lv_btn_create(parent);
 	lv_obj_set_width(row, lv_pct(100));
-	lv_obj_set_height(row, ROW_HEIGHT);
+	lv_obj_add_style(row, &theme_style_line_row, 0);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, ROW_RADIUS, 0);
+	theme_add_row(row, ROW_GAP);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, 20, 0);
 	// Presses bubble up to the page container, so the swipe-back drag can start
@@ -801,8 +843,7 @@ lv_obj_t *settingsrow_toggle_pills(lv_obj_t *parent, const char *title, lv_event
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, ROW_GAP);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_row(card, 18, 0);
@@ -858,8 +899,7 @@ lv_obj_t *settingsrow_pills(lv_obj_t *parent, const char *title, lv_obj_t **pill
 	lv_obj_set_width(card, lv_pct(100));
 	lv_obj_set_height(card, LV_SIZE_CONTENT);
 	lv_obj_add_style(card, &theme_style_card, 0);
-	lv_obj_set_style_radius(card, 12, 0);
-	lv_obj_set_style_border_width(card, 0, 0);
+	theme_add_row(card, ROW_GAP);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 20, 0);
 	lv_obj_set_style_pad_row(card, 18, 0);
@@ -892,7 +932,7 @@ static lv_obj_t *pill_make(lv_obj_t *parent, const char *label_text, int value, 
 	lv_obj_t *btn = lv_btn_create(parent);
 	lv_obj_set_size(btn, LV_SIZE_CONTENT, 56);
 	lv_obj_set_style_pad_hor(btn, 26, 0);
-	lv_obj_set_style_radius(btn, LV_RADIUS_CIRCLE, 0); // Adwaita pill button
+	theme_add_corner(btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(btn, 0, 0);
 	lv_obj_set_style_border_width(btn, 0, 0);
 	lv_obj_add_event_cb(btn, cb, LV_EVENT_CLICKED, (void *)(intptr_t)value);
@@ -917,8 +957,7 @@ void settingsrow_pill_active(lv_obj_t *pill, bool active) {
 	if (!pill) {
 		return;
 	}
-	lv_obj_set_style_bg_color(pill, active ? theme()->accent : theme()->surface_pressed, 0);
-	lv_obj_set_style_text_color(lv_obj_get_child(pill, 0), active ? lv_color_white() : theme()->text_primary, 0);
+	theme_button_set(pill, active);
 }
 
 // ---------------------------------------------------------------------------

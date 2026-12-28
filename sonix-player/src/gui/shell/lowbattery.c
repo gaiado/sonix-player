@@ -5,6 +5,7 @@
 
 #include "src/gui/shell/confirm.h"
 #include "src/gui/shell/icons.h"
+#include "src/gui/shell/theme.h"
 #include "src/system/core/lang.h"
 #include "src/system/device/power.h"
 #include "src/system/device/system.h"
@@ -27,8 +28,6 @@
 #define OFF_MAX_MV 3600
 #define COUNTDOWN_S 10
 
-#define COLOR_EMPTY lv_color_make(224, 27, 36)
-
 static lv_timer_t *check_timer;
 static lv_timer_t *countdown_timer;
 static int countdown_left;
@@ -50,7 +49,7 @@ static bool on_battery(void) { return !usb_vbus_present() && !read_battery_charg
 static void countdown_show(void) {
 	char text[200];
 	snprintf(text, sizeof(text), tr("battery_empty_countdown"), countdown_left);
-	gui_modal_show(&icon_battery_warning, COLOR_EMPTY, "battery_empty_title", text);
+	gui_modal_show(&icon_battery_warning, theme_negative(), "battery_empty_title", text);
 }
 
 static void countdown_stop(void) {

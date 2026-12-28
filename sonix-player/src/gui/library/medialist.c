@@ -43,7 +43,6 @@ lv_obj_t *medialist_albums_screen;
 #define ROW_HEIGHT 100
 #define ROW_GAP 8
 #define ROW_PITCH (ROW_HEIGHT + ROW_GAP)
-#define ROW_RADIUS 12
 #define ROW_PAD 14
 #define THUMB_SIZE 72
 #define QUALITY_GAP 4 // between a title and the badge under it
@@ -3375,7 +3374,7 @@ static lv_obj_t *play_menu_row(lv_obj_t *parent, const char *text, lv_event_cb_t
 	lv_obj_set_size(row, lv_pct(100), 76);
 	lv_obj_add_style(row, &theme_style_card, 0);
 	lv_obj_add_style(row, &theme_style_card_pressed, LV_STATE_PRESSED);
-	lv_obj_set_style_radius(row, 12, 0);
+	theme_add_corner(row, 12);
 	lv_obj_set_style_border_width(row, 0, 0);
 	lv_obj_set_style_shadow_width(row, 0, 0);
 	lv_obj_set_style_pad_hor(row, 16, 0);
@@ -3411,7 +3410,7 @@ static void play_menu_build(panel_t *p) {
 	lv_obj_center(card);
 	lv_obj_add_style(card, &theme_style_screen, 0);
 	lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
-	lv_obj_set_style_radius(card, 18, 0);
+	theme_add_popup(card, 18);
 	lv_obj_set_style_border_width(card, 0, 0);
 	lv_obj_set_style_shadow_width(card, 0, 0);
 	lv_obj_set_style_pad_all(card, 16, 0);
@@ -3633,8 +3632,6 @@ static void init_styles(void) {
 
 	// The browser's row geometry, verbatim.
 	lv_style_init(&style_row);
-	lv_style_set_border_width(&style_row, 0);
-	lv_style_set_radius(&style_row, ROW_RADIUS);
 	lv_style_set_shadow_width(&style_row, 0);
 	lv_style_set_pad_all(&style_row, ROW_PAD);
 	lv_style_set_pad_column(&style_row, ROW_PAD);
@@ -3707,6 +3704,7 @@ static void build_panel(panel_t *p, gui_config_t *cfg, bool is_tracks, int slot_
 		p->head_bar = lv_obj_create(p->screen);
 		lv_obj_remove_style_all(p->head_bar);
 		lv_obj_add_style(p->head_bar, &theme_style_screen, 0);
+		lv_obj_add_style(p->head_bar, &theme_style_header, 0);
 		lv_obj_set_style_bg_opa(p->head_bar, LV_OPA_COVER, 0);
 		lv_obj_set_size(p->head_bar, cfg->screen_width, content_top - cfg->top_bar_height);
 		lv_obj_align(p->head_bar, LV_ALIGN_TOP_LEFT, 0, cfg->top_bar_height);
@@ -3822,8 +3820,8 @@ static void build_panel(panel_t *p, gui_config_t *cfg, bool is_tracks, int slot_
 		p->sel_delete_btn = lv_btn_create(p->screen);
 		lv_obj_set_size(p->sel_delete_btn, DELETE_FAB_SIZE, DELETE_FAB_SIZE);
 		lv_obj_set_style_radius(p->sel_delete_btn, LV_RADIUS_CIRCLE, 0);
-		lv_obj_set_style_bg_color(p->sel_delete_btn, lv_color_make(224, 27, 36), 0); // Adwaita red
-		lv_obj_set_style_bg_color(p->sel_delete_btn, lv_color_make(192, 28, 40), LV_STATE_PRESSED);
+		lv_obj_add_style(p->sel_delete_btn, &theme_style_negative_bg, 0);
+		lv_obj_add_style(p->sel_delete_btn, &theme_style_negative_bg_pressed, LV_STATE_PRESSED);
 		lv_obj_set_style_bg_opa(p->sel_delete_btn, LV_OPA_COVER, 0);
 		lv_obj_set_style_border_width(p->sel_delete_btn, 0, 0);
 		lv_obj_set_style_shadow_width(p->sel_delete_btn, 0, 0);
@@ -3859,6 +3857,7 @@ static void build_panel(panel_t *p, gui_config_t *cfg, bool is_tracks, int slot_
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &style_row, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
+		theme_add_row(row->button, ROW_GAP);
 		lv_obj_set_hidden(row->button, true);
 		lv_obj_set_event_bubble(row->button, true); // so the player sheet can be dragged in
 		lv_obj_add_event_cb(row->button, row_clicked_cb, LV_EVENT_CLICKED, p);
@@ -4248,8 +4247,14 @@ static void head_paint(panel_t *p) {
 		if (i == 1) {
 			// Filled: the accent with white type, or the ink with the page's
 			// colour cut out of it.
-			lv_obj_set_style_bg_color(button, t ? p->tint_ink : theme()->accent, 0);
-			lv_obj_set_style_text_color(inside, t ? p->tint_bg : lv_color_white(), 0);
+			if (t) {
+				theme_button_clear(button);
+				lv_obj_set_style_bg_color(button, p->tint_ink, 0);
+			} else {
+				lv_obj_remove_local_style_prop(button, LV_STYLE_BG_COLOR, 0);
+				theme_button_set(button, true);
+			}
+			lv_obj_set_style_text_color(inside, t ? p->tint_bg : theme_button_ink(true), 0);
 		} else {
 			local_color(inside, LV_STYLE_IMAGE_RECOLOR, 0, t, p->tint_ink);
 		}
@@ -4268,6 +4273,7 @@ static void page_paint(panel_t *p) {
 	for (int i = 0; i < ROW_POOL; i++) {
 		row_t *row = &p->rows[i];
 		local_color(row->button, LV_STYLE_BG_COLOR, 0, t, p->tint_card);
+		local_color(row->button, LV_STYLE_BORDER_COLOR, 0, t, p->tint_pressed);
 		local_color(row->button, LV_STYLE_BG_COLOR, LV_STATE_PRESSED, t, p->tint_pressed);
 		local_color(row->label, LV_STYLE_TEXT_COLOR, 0, t, p->tint_ink);
 		local_color(row->artist, LV_STYLE_TEXT_COLOR, 0, t, p->tint_dim);
@@ -4319,6 +4325,7 @@ static void list_place(panel_t *p, bool under_status_bar_only) {
 	int top = under_status_bar_only ? (int)p->cfg->top_bar_height : settingsrow_content_top(p->cfg);
 	lv_obj_set_size(p->list, p->cfg->screen_width, p->cfg->screen_height - top);
 	lv_obj_align(p->list, LV_ALIGN_TOP_LEFT, 0, top);
+	settingsrow_header_show(p->screen, !under_status_bar_only);
 }
 
 // Takes the head away, gives the page heading back the album's name it was
@@ -4446,7 +4453,7 @@ static lv_obj_t *head_play_button(lv_obj_t *parent, lv_event_cb_t cb, panel_t *p
 	lv_obj_t *button = lv_btn_create(parent);
 	lv_obj_set_size(button, LV_SIZE_CONTENT, HEAD_PLAY_HEIGHT);
 	lv_obj_set_style_bg_opa(button, LV_OPA_COVER, 0);
-	lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(button, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_border_width(button, 0, 0);
 	lv_obj_set_style_shadow_width(button, 0, 0);
 	lv_obj_set_style_pad_hor(button, HEAD_PLAY_PAD, 0);

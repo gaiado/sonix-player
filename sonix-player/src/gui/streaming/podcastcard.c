@@ -1871,8 +1871,7 @@ static void build_rows(page_t *p, int width) {
 		lv_obj_set_size(row->button, width, EP_ROW_HEIGHT);
 		lv_obj_add_style(row->button, &theme_style_card, 0);
 		lv_obj_add_style(row->button, &theme_style_card_pressed, LV_STATE_PRESSED);
-		lv_obj_set_style_radius(row->button, 12, 0);
-		lv_obj_set_style_border_width(row->button, 0, 0);
+		theme_add_row(row->button, 10);
 		lv_obj_set_style_shadow_width(row->button, 0, 0);
 		lv_obj_set_style_pad_left(row->button, 12, 0);
 		lv_obj_set_style_pad_right(row->button, 4, 0);
@@ -1996,9 +1995,6 @@ static void repaint_page(page_t *p) {
 		lv_obj_set_style_arc_color(p->rows[i].arc, theme()->accent, LV_PART_INDICATOR);
 		lv_obj_set_style_bg_color(p->rows[i].bar, theme()->surface_pressed, LV_PART_MAIN);
 		lv_obj_set_style_bg_color(p->rows[i].bar, theme()->accent, LV_PART_INDICATOR);
-	}
-	if (p->resume_btn) {
-		lv_obj_set_style_bg_color(p->resume_btn, theme()->accent, 0);
 	}
 	if (p->page) {
 		paint_pills(p);
@@ -2172,7 +2168,7 @@ static void build_page(page_t *p, gui_config_t *cfg) {
 	p->hero_cover = lv_image_create(hero);
 	lv_obj_set_size(p->hero_cover, HERO_COVER, HERO_COVER);
 	lv_image_set_inner_align(p->hero_cover, LV_IMAGE_ALIGN_CENTER);
-	lv_obj_set_style_radius(p->hero_cover, 10, 0);
+	theme_add_corner(p->hero_cover, 10);
 	lv_obj_set_style_clip_corner(p->hero_cover, true, 0);
 	lv_obj_set_event_bubble(p->hero_cover, true);
 	hero_placeholder(p);
@@ -2216,22 +2212,21 @@ static void build_page(page_t *p, gui_config_t *cfg) {
 	// The big button: the episode left halfway most recently.
 	p->resume_btn = lv_btn_create(p->page);
 	lv_obj_set_size(p->resume_btn, width, 56);
-	lv_obj_set_style_radius(p->resume_btn, LV_RADIUS_CIRCLE, 0);
+	theme_add_corner(p->resume_btn, LV_RADIUS_CIRCLE);
 	lv_obj_set_style_shadow_width(p->resume_btn, 0, 0);
 	lv_obj_set_style_border_width(p->resume_btn, 0, 0);
-	lv_obj_set_style_bg_color(p->resume_btn, theme()->accent, 0);
+	theme_button_set(p->resume_btn, true);
 	lv_obj_set_style_pad_column(p->resume_btn, 8, 0);
 	lv_obj_set_flex_flow(p->resume_btn, LV_FLEX_FLOW_ROW);
 	lv_obj_set_flex_align(p->resume_btn, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 	lv_obj_add_event_cb(p->resume_btn, resume_cb, LV_EVENT_CLICKED, p);
 	lv_obj_t *play_icon = lv_image_create(p->resume_btn);
 	lv_image_set_src(play_icon, &icon_play_small);
-	lv_obj_set_style_image_recolor(play_icon, lv_color_white(), 0);
+	lv_obj_add_style(play_icon, &theme_style_accent_ink, 0);
 	lv_obj_set_style_image_recolor_opa(play_icon, LV_OPA_COVER, 0);
 	lv_obj_t *play_label = lv_label_create(p->resume_btn);
 	lv_label_set_text(play_label, tr("podcast_resume_listening"));
 	lv_obj_set_style_text_font(play_label, &font_ui_22, 0);
-	lv_obj_set_style_text_color(play_label, lv_color_white(), 0);
 	lv_obj_set_hidden(p->resume_btn, true);
 
 	if (!p->feed) {
@@ -2288,8 +2283,8 @@ static void build_page(page_t *p, gui_config_t *cfg) {
 	if (p->feed) {
 		lv_obj_add_style(p->sel_action_btn, &theme_style_accent_bg, 0);
 	} else {
-		lv_obj_set_style_bg_color(p->sel_action_btn, lv_color_make(224, 27, 36), 0);
-		lv_obj_set_style_bg_color(p->sel_action_btn, lv_color_make(192, 28, 40), LV_STATE_PRESSED);
+		lv_obj_add_style(p->sel_action_btn, &theme_style_negative_bg, 0);
+		lv_obj_add_style(p->sel_action_btn, &theme_style_negative_bg_pressed, LV_STATE_PRESSED);
 	}
 	lv_obj_set_style_bg_opa(p->sel_action_btn, LV_OPA_COVER, 0);
 	lv_obj_set_style_border_width(p->sel_action_btn, 0, 0);

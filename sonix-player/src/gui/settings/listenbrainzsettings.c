@@ -140,12 +140,7 @@ static void build_page(gui_config_t *cfg) {
 		lv_obj_set_height(values[i], lv_font_get_line_height(&font_ui_24));
 	}
 
-	note_label = lv_label_create(container);
-	lv_label_set_long_mode(note_label, LV_LABEL_LONG_WRAP);
-	lv_obj_set_width(note_label, lv_pct(100));
-	lv_obj_add_style(note_label, &theme_style_text_dim, 0);
-	lv_obj_set_style_text_font(note_label, &font_ui_22, 0);
-	lv_label_set_text(note_label, tr("listenbrainz_note"));
+	note_label = settingsrow_note(container, "listenbrainz_note");
 
 	lv_obj_add_event_cb(page_screen, loaded_cb, LV_EVENT_SCREEN_LOADED, NULL);
 	switcher_attach_back_gesture(page_screen);
@@ -195,8 +190,9 @@ static lv_obj_t *make_field(lv_obj_t *parent, gui_config_t *cfg, const char *pla
 	lv_obj_set_size(field, cfg->screen_width - 2 * cfg->padding, 62);
 	lv_obj_set_scrollbar_mode(field, LV_SCROLLBAR_MODE_OFF);
 	lv_obj_align(field, LV_ALIGN_TOP_LEFT, cfg->padding, y);
+	lv_obj_add_style(field, &theme_style_under_header, 0);
 	lv_obj_add_style(field, &theme_style_card, 0);
-	lv_obj_set_style_radius(field, 12, 0);
+	theme_add_field(field, true);
 	lv_obj_set_style_border_width(field, 0, 0);
 	lv_obj_set_style_shadow_width(field, 0, 0);
 	lv_obj_set_style_pad_all(field, 14, 0);
@@ -219,6 +215,7 @@ static void build_login(gui_config_t *cfg) {
 	lv_label_set_long_mode(note, LV_LABEL_LONG_WRAP);
 	lv_obj_set_width(note, cfg->screen_width - 2 * cfg->padding);
 	lv_obj_align(note, LV_ALIGN_TOP_LEFT, cfg->padding, top + 78);
+	lv_obj_add_style(note, &theme_style_under_header, 0);
 	lv_obj_add_style(note, &theme_style_text_dim, 0);
 	lv_obj_set_style_text_font(note, &font_ui_18, 0);
 	lv_label_set_text(note, tr("listenbrainz_login_note"));
